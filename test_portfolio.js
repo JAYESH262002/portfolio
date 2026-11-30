@@ -204,10 +204,12 @@ async function run() {
       canvasW: document.getElementById('chronoCanvas')?.width || 0,
       pillCount: document.querySelectorAll('.chrono__pill').length,
       chapterCount: document.querySelectorAll('.ch').length,
-      initialDigits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join('')
+      initialDigits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join(''),
+      activeTone: document.getElementById('experience')?.dataset.activeTone
     }))()`);
     console.log('Clock check:', clockCheck);
     assert(clockCheck.canvasW > 0 && clockCheck.pillCount === 4 && clockCheck.chapterCount === 4, 'Clock missing elements');
+    assert(clockCheck.activeTone === 'mint', 'Initial active era tone should be mint');
     await cdp.captureScreenshot('polished-03-clock-2026.png');
 
     // Click '25 CavinKare pill
@@ -215,12 +217,17 @@ async function run() {
     await new Promise(r => setTimeout(r, 850));
     const clock2025 = await cdp.eval(`(() => ({
       digits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join(''),
-      storyCount: document.getElementById('storyCount')?.textContent
+      storyCount: document.getElementById('storyCount')?.textContent,
+      activeTone: document.getElementById('experience')?.dataset.activeTone,
+      ariaSelected: document.querySelector('.chrono__pill[data-era="1"]')?.getAttribute('aria-selected'),
+      valueText: document.getElementById('chronoDial')?.getAttribute('aria-valuetext')
     }))()`);
     assert(clock2025.digits === '2025' && clock2025.storyCount === '02', 'Clock did not wind to 2025');
+    assert(clock2025.activeTone === 'coral' && clock2025.ariaSelected === 'true', 'Active chapter tone or aria-selected did not update');
+    assert(clock2025.valueText && clock2025.valueText.includes('2025'), 'Slider aria-valuetext did not update');
     await cdp.captureScreenshot('polished-04-clock-2025.png');
 
-    // 3. Credentials: Skill filter + active context note + Cert copy
+    // 3. Credentials: Skill filter + active context note + filter resets hidden active chip + Cert copy
     await cdp.eval('document.getElementById("credentials").scrollIntoView({ behavior: "instant" })');
     await new Promise(r => setTimeout(r, 650));
 
@@ -229,7 +236,13 @@ async function run() {
     assert(await cdp.eval('document.getElementById("skillContext").classList.contains("is-active-note")'), 'Skill context active highlight missing');
     await cdp.captureScreenshot('polished-05-credentials.png');
 
-    // 4. Contact, Copy Icon & Modal
+    await cdp.eval('document.querySelector(\'[data-skill-filter="operations"]\').click()');
+    await new Promise(r => setTimeout(r, 300));
+    assert(!(await cdp.eval('document.getElementById("skillContext").classList.contains("is-active-note")')), 'Stale skill context remained active after filtering group away');
+    await cdp.eval('document.querySelector(\'[data-skill-filter="all"]\').click()');
+    await new Promise(r => setTimeout(r, 250));
+
+    // 4. Contact, Copy Icon & Modal (with focus restoration)
     await cdp.eval('document.getElementById("contact").scrollIntoView({ behavior: "instant" })');
     await new Promise(r => setTimeout(r, 650));
     const copyBox = await cdp.eval('(() => { const r = document.querySelector(".copy-icon-btn").getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; })()');
@@ -240,13 +253,26 @@ async function run() {
     await cdp.captureScreenshot('polished-06-contact.png');
     await cdp.eval('document.getElementById("toast").hidden = true');
 
-    await cdp.eval('document.querySelector(\'[data-open-contact]\').click()');
+    await cdp.eval('(() => { const btn = document.querySelector(\'[data-open-contact]\'); btn.focus(); btn.click(); })()');
     await new Promise(r => setTimeout(r, 350));
     assert(await cdp.eval('document.getElementById("contactModal").open'), 'Contact modal failed to open');
     await cdp.captureScreenshot('polished-07-modal.png');
     await cdp.eval('document.getElementById("contactModalClose").click()');
+    await new Promise(r => setTimeout(r, 150));
+    assert(await cdp.eval('document.activeElement === document.querySelector(\'[data-open-contact]\')'), 'Focus did not return after closing contact modal');
 
-    // 5. Mobile Viewport (390x844)
+    // 5. Tablet Viewport Check (768x1024)
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 768,
+      height: 1024,
+      deviceScaleFactor: 2,
+      mobile: true
+    });
+    await cdp.eval('window.scrollTo(0, 0)');
+    await new Promise(r => setTimeout(r, 350));
+    assert(!(await cdp.eval('document.documentElement.scrollWidth > window.innerWidth')), 'Tablet horizontal overflow detected');
+
+    // 6. Mobile Viewport (390x844)
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390,
       height: 844,
@@ -257,6 +283,10 @@ async function run() {
     await new Promise(r => setTimeout(r, 450));
     assert(!(await cdp.eval('document.documentElement.scrollWidth > window.innerWidth')), 'Mobile horizontal overflow detected');
     await cdp.captureScreenshot('polished-08-mobile-hero.png');
+
+    await cdp.eval('document.getElementById("experience").scrollIntoView({ behavior: "instant" })');
+    await new Promise(r => setTimeout(r, 450));
+    await cdp.captureScreenshot('polished-11-mobile-clock.png');
 
     await cdp.eval('document.getElementById("credentials").scrollIntoView({ behavior: "instant" })');
     await new Promise(r => setTimeout(r, 450));

@@ -226,10 +226,24 @@
         ctx.fill();
       }
 
-      requestAnimationFrame(tick);
+      rafId = document.hidden ? 0 : requestAnimationFrame(tick);
     };
 
-    requestAnimationFrame(tick);
+    let rafId = 0;
+    const startLoop = () => {
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick);
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        startLoop();
+      }
+    });
+
+    startLoop();
   }
 
   /* ---------------- Reveal & Count-Up Choreography ---------------- */
@@ -303,11 +317,18 @@
       }, 210);
     };
 
-    let timer = reducedMotion ? null : setInterval(advance, 3200);
-    btn.addEventListener('click', () => {
+    let timer = null;
+    const restart = () => {
       if (timer) clearInterval(timer);
+      timer = !reducedMotion && !document.hidden ? setInterval(advance, 3200) : null;
+    };
+
+    document.addEventListener('visibilitychange', restart);
+    restart();
+
+    btn.addEventListener('click', () => {
       advance();
-      if (!reducedMotion) timer = setInterval(advance, 3200);
+      restart();
     });
   }
 
@@ -395,6 +416,7 @@
         /* ignore storage errors */
       }
       syncThemeUI();
+      document.dispatchEvent(new CustomEvent('portfolio:themechange'));
     };
 
     if (!reducedMotion && typeof document.startViewTransition === 'function') {
@@ -446,7 +468,16 @@
     });
 
     render();
-    setInterval(render, 15000);
+    let clockTimer = document.hidden ? null : setInterval(render, 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (clockTimer) clearInterval(clockTimer);
+      if (document.hidden) {
+        clockTimer = null;
+      } else {
+        render();
+        clockTimer = setInterval(render, 15000);
+      }
+    });
   }
 
   /* ---------------- Sliding Pill Nav & Sliding Filter Bars ---------------- */
@@ -460,6 +491,20 @@
     pill.style.height = `${itemRect.height}px`;
     pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     pill.style.opacity = '1';
+  }
+
+  function bindTablistKeys(tabs) {
+    if (!tabs.length) return;
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        const next = tabs[(idx + dir + tabs.length) % tabs.length];
+        next?.focus();
+        next?.click();
+      });
+    });
   }
 
   function initSlidingBars() {
@@ -589,16 +634,19 @@
     let clockProgress = 0;
     let targetProgress = 0;
     let isDragging = false;
+    let needsRedraw = true;
+    let rafId = 0;
     let lockSyncUntil = 0;
     let ctx = null;
     let dialSize = 280;
+    const monoFont = getComputedStyle(document.body).getPropertyValue('--mono').trim() || 'monospace';
 
     const getToneColors = (idx, isDark) => {
       const tones = [
-        { main: isDark ? '#34D399' : '#059669', soft: isDark ? 'rgba(52, 211, 153, 0.24)' : 'rgba(5, 150, 105, 0.18)' },
-        { main: isDark ? '#FF7849' : '#F04E23', soft: isDark ? 'rgba(255, 120, 73, 0.24)' : 'rgba(240, 78, 35, 0.18)' },
-        { main: isDark ? '#FBBF24' : '#D97706', soft: isDark ? 'rgba(251, 191, 36, 0.24)' : 'rgba(217, 119, 6, 0.18)' },
-        { main: isDark ? '#818CF8' : '#4F46E5', soft: isDark ? 'rgba(129, 140, 248, 0.24)' : 'rgba(79, 70, 229, 0.18)' }
+        { main: isDark ? '#34D399' : '#047857', soft: isDark ? 'rgba(52, 211, 153, 0.24)' : 'rgba(5, 150, 105, 0.18)' },
+        { main: isDark ? '#FF7849' : '#CF370C', soft: isDark ? 'rgba(255, 120, 73, 0.24)' : 'rgba(232, 70, 27, 0.18)' },
+        { main: isDark ? '#FBBF24' : '#A65205', soft: isDark ? 'rgba(251, 191, 36, 0.24)' : 'rgba(217, 119, 6, 0.18)' },
+        { main: isDark ? '#818CF8' : '#4338CA', soft: isDark ? 'rgba(129, 140, 248, 0.24)' : 'rgba(79, 70, 229, 0.18)' }
       ];
       return tones[idx] || tones[1];
     };
@@ -612,6 +660,7 @@
       canvas.height = Math.round(dialSize * dpr);
       ctx = canvas.getContext('2d');
       if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      needsRedraw = true;
     };
 
     const drawClockCanvas = (progress) => {
@@ -718,10 +767,30 @@
       markers.forEach((m, idx) => {
         const mr = outerR + 15;
         const isCurrent = idx === currentIdx;
-        ctx.font = `${isCurrent ? '700' : '600'} 10px ${getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace'}`;
+        ctx.font = `${isCurrent ? '700' : '600'} 10px ${monoFont}`;
         ctx.fillStyle = isCurrent ? accent : labelCol;
         ctx.fillText(m.label, cx + Math.cos(m.a) * mr, cy + Math.sin(m.a) * mr);
       });
+    };
+
+    const startClockLoop = () => {
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(animateClock);
+    };
+
+    const animateClock = () => {
+      rafId = 0;
+      const diff = Math.abs(targetProgress - clockProgress);
+      if (!reducedMotion && diff > 0.0002) {
+        clockProgress += (targetProgress - clockProgress) * 0.14;
+        drawClockCanvas(clockProgress);
+        startClockLoop();
+      } else {
+        clockProgress = targetProgress;
+        if (needsRedraw || diff > 0) {
+          drawClockCanvas(clockProgress);
+          needsRedraw = false;
+        }
+      }
     };
 
     const setActiveChapter = (idx, syncTarget = true) => {
@@ -729,8 +798,13 @@
       currentIdx = clamped;
       const ch = chapters[clamped];
 
+      story.dataset.activeTone = ch.dataset.tone || 'coral';
       chapters.forEach((el, i) => el.classList.toggle('on', i === clamped));
-      pills.forEach((p, i) => p.classList.toggle('on', i === clamped));
+      pills.forEach((p, i) => {
+        const isOn = i === clamped;
+        p.classList.toggle('on', isOn);
+        p.setAttribute('aria-selected', String(isOn));
+      });
 
       const year = ch.dataset.y || '2026';
       const when = ch.dataset.when || '';
@@ -742,13 +816,18 @@
       if (eraTitleEl) eraTitleEl.textContent = title;
       if (eraIdxEl) eraIdxEl.textContent = `${numStr} / 0${chapters.length}`;
       if (countEl) countEl.textContent = numStr;
-      if (dial) dial.setAttribute('aria-valuenow', String(clamped + 1));
+      if (dial) {
+        dial.setAttribute('aria-valuenow', String(clamped + 1));
+        dial.setAttribute('aria-valuetext', `${year} — ${title}`);
+      }
 
       if (syncTarget) {
         const p = clamped / Math.max(1, chapters.length - 1);
         targetProgress = p;
         story.style.setProperty('--story-p', Math.max(0.06, p).toFixed(4));
       }
+      needsRedraw = true;
+      startClockLoop();
     };
 
     const updateFromScroll = () => {
@@ -765,6 +844,8 @@
 
       targetProgress = rawP;
       story.style.setProperty('--story-p', Math.max(0.04, rawP).toFixed(4));
+      needsRedraw = true;
+      startClockLoop();
 
       let bestIdx = 0;
       let bestDist = Infinity;
@@ -794,6 +875,7 @@
     pills.forEach((pill, idx) => {
       pill.addEventListener('click', () => jumpToChapter(idx));
     });
+    bindTablistKeys(pills);
 
     chapters.forEach((ch, idx) => {
       ch.addEventListener('click', (e) => {
@@ -852,6 +934,7 @@
         if (dragged) {
           suppressClick = true;
           const idx = scrubByPointer(e);
+          lockSyncUntil = performance.now() + 750;
           chapters[idx]?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
           setTimeout(() => { suppressClick = false; }, 50);
         }
@@ -876,26 +959,31 @@
       });
     }
 
-    // Continuous smooth lerp loop for canvas clock animation
-    const animateClock = () => {
-      if (!reducedMotion) {
-        clockProgress += (targetProgress - clockProgress) * 0.14;
-      } else {
-        clockProgress = targetProgress;
+    document.addEventListener('portfolio:themechange', () => {
+      needsRedraw = true;
+      startClockLoop();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!document.hidden) {
+        needsRedraw = true;
+        startClockLoop();
       }
-      drawClockCanvas(clockProgress);
-      requestAnimationFrame(animateClock);
-    };
+    });
 
     window.addEventListener('scroll', updateFromScroll, { passive: true });
     window.addEventListener('resize', () => {
       resizeCanvas();
       drawClockCanvas(clockProgress);
+      needsRedraw = false;
     });
 
     resizeCanvas();
     setActiveChapter(0, true);
-    requestAnimationFrame(animateClock);
+    startClockLoop();
   }
 
   /* ---------------- Interactive Skills Filter & Context ---------------- */
@@ -921,6 +1009,8 @@
       }, 140);
     };
 
+    bindTablistKeys(filterButtons);
+
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const group = btn.dataset.skillFilter;
@@ -930,6 +1020,12 @@
           b.setAttribute('aria-selected', String(active));
         });
         if (filterBar) moveSlidingPill(filterBar, $('.filter-bar__pill', filterBar), btn);
+
+        const activeChip = $('.skill-chip.active');
+        if (activeChip && group !== 'all' && activeChip.closest('[data-skill-group]')?.dataset.skillGroup !== group) {
+          activeChip.classList.remove('active');
+          setContextText(defaultContext, false);
+        }
 
         animateFlip(groups, () => {
           groups.forEach((el) => {
@@ -973,7 +1069,14 @@
       });
     });
 
-    $('#printBtn')?.addEventListener('click', () => window.print());
+    $('#printBtn')?.addEventListener('click', () => {
+      $$('.rv').forEach((el) => el.classList.add('is-visible'));
+      window.print();
+    });
+
+    window.addEventListener('beforeprint', () => {
+      $$('.rv').forEach((el) => el.classList.add('is-visible'));
+    });
   }
 
   /* ---------------- Mobile Navigation Drawer ---------------- */
@@ -983,9 +1086,10 @@
     const closeBtn = $('#mobileNavClose');
     if (!menuBtn || !mobileNav) return;
 
-    const close = () => {
+    const close = (restoreFocus = false) => {
       mobileNav.hidden = true;
       menuBtn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) menuBtn.focus();
     };
 
     const open = () => {
@@ -995,18 +1099,22 @@
     };
 
     menuBtn.addEventListener('click', open);
-    closeBtn?.addEventListener('click', close);
+    closeBtn?.addEventListener('click', () => close(true));
 
     mobileNav.addEventListener('click', (e) => {
-      if (e.target === mobileNav) close();
+      if (e.target === mobileNav) close(true);
     });
 
     $$('[data-mobile-link]', mobileNav).forEach((link) => {
-      link.addEventListener('click', close);
+      link.addEventListener('click', () => close(false));
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !mobileNav.hidden) close();
+      if (e.key === 'Escape' && !mobileNav.hidden) close(true);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 960 && !mobileNav.hidden) close(false);
     });
   }
 
@@ -1016,8 +1124,10 @@
     const closeBtn = $('#contactModalClose');
     const form = $('#contactForm');
     if (!modal) return;
+    let lastFocused = null;
 
     const openModal = () => {
+      lastFocused = document.activeElement;
       const mobileNav = $('#mobileNav');
       if (mobileNav && !mobileNav.hidden) {
         mobileNav.hidden = true;
@@ -1030,8 +1140,18 @@
 
     const closeModal = () => {
       if (typeof modal.close === 'function' && modal.open) modal.close();
-      else modal.removeAttribute('open');
+      else {
+        modal.removeAttribute('open');
+        if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+      }
     };
+
+    modal.addEventListener('close', () => {
+      if (lastFocused && typeof lastFocused.focus === 'function' && lastFocused.isConnected) {
+        lastFocused.focus();
+      }
+      lastFocused = null;
+    });
 
     $$('[data-open-contact]').forEach((btn) => btn.addEventListener('click', openModal));
     closeBtn?.addEventListener('click', closeModal);

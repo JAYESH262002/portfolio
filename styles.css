@@ -10,21 +10,21 @@
   --surface-2: #FFEAD2;
   --fg: #1D1829;
   --muted: #564E68;
-  --subtle: #7B728E;
-  --line: rgba(234, 88, 12, 0.13);
-  --line-strong: rgba(234, 88, 12, 0.25);
-  --accent: #F04E23;
-  --accent-hover: #DC3E14;
-  --accent-soft: rgba(240, 78, 35, 0.1);
-  --mint: #059669;
+  --subtle: #675E7A;
+  --line: rgba(234, 88, 12, 0.14);
+  --line-strong: rgba(234, 88, 12, 0.27);
+  --accent: #CF370C;
+  --accent-hover: #B82E08;
+  --accent-soft: rgba(240, 78, 35, 0.11);
+  --mint: #047857;
   --mint-soft: rgba(16, 185, 129, 0.13);
-  --amber: #D97706;
-  --amber-soft: rgba(245, 158, 11, 0.14);
-  --indigo: #4F46E5;
+  --amber: #A65205;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --indigo: #4338CA;
   --indigo-soft: rgba(79, 70, 229, 0.11);
   --coral: #F97316;
-  --btn-bg: linear-gradient(135deg, #FF6B2B 0%, #F43F5E 100%);
-  --btn-solid: #F04E23;
+  --btn-bg: linear-gradient(135deg, #E8461B 0%, #E11D48 100%);
+  --btn-solid: #CF370C;
   --btn-fg: #FFFFFF;
   --ink-btn: #1D1829;
   --glass: rgba(255, 253, 249, 0.84);
@@ -959,6 +959,28 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
   position: relative;
   border-top: 1px solid var(--line);
   scroll-margin-top: 4.5rem;
+  --era-tone: var(--accent);
+  --era-soft: var(--accent-soft);
+}
+
+.story[data-active-tone="mint"] {
+  --era-tone: var(--mint);
+  --era-soft: var(--mint-soft);
+}
+
+.story[data-active-tone="coral"] {
+  --era-tone: var(--accent);
+  --era-soft: var(--accent-soft);
+}
+
+.story[data-active-tone="amber"] {
+  --era-tone: var(--amber);
+  --era-soft: var(--amber-soft);
+}
+
+.story[data-active-tone="indigo"] {
+  --era-tone: var(--indigo);
+  --era-soft: var(--indigo-soft);
 }
 
 .story__track {
@@ -1004,14 +1026,16 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--era-tone);
+  transition: color 0.3s ease;
 }
 
 .chrono__dot {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
-  background: var(--coral);
+  background: var(--era-tone);
+  transition: background-color 0.3s ease;
   animation: pulseBeacon 2s infinite;
 }
 
@@ -1092,7 +1116,8 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--accent);
+  color: var(--era-tone);
+  transition: color 0.3s ease;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1136,7 +1161,7 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
   gap: 0.4rem;
 }
 
-@media (min-width: 390px) {
+@media (min-width: 480px) {
   .chrono__pills {
     grid-template-columns: repeat(4, 1fr);
   }
@@ -1195,7 +1220,9 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
   border-radius: var(--radius-md);
   background: var(--surface);
   border: 1px solid var(--line);
+  border-left: 3px solid var(--era-tone);
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.3s ease;
 }
 
 .chrono__era-head {
@@ -1208,8 +1235,9 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
 
 .chrono__era-tag {
   font-size: 0.64rem;
-  color: var(--accent);
+  color: var(--era-tone);
   font-weight: 600;
+  transition: color 0.3s ease;
 }
 
 .chrono__era-idx {
@@ -1250,7 +1278,8 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
 .story__rw {
   width: 1rem;
   height: 1rem;
-  color: var(--accent);
+  color: var(--era-tone);
+  transition: color 0.3s ease;
 }
 
 .story__count { font-weight: 700; color: var(--fg); }
@@ -1339,9 +1368,10 @@ html[data-mode="dark"] .highlight-pill[data-tone] {
   height: 14px;
   border-radius: 50%;
   background: var(--surface);
-  border: 3.5px solid var(--accent);
-  box-shadow: 0 0 0 5px var(--accent-soft);
+  border: 3.5px solid var(--era-tone);
+  box-shadow: 0 0 0 5px var(--era-soft);
   transform: translate(-50%, -50%);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .story__list {
@@ -2167,7 +2197,15 @@ html[data-mode="dark"] .edu-item--active {
 
   .story__stage { grid-template-columns: 1fr !important; }
   .story__line { padding-left: 0 !important; }
-  .ch { opacity: 1 !important; }
+  .ch, .rv, .line-inner {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ch, .panel, .contact-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 
   body,
   .section--tinted,

@@ -169,7 +169,7 @@
         <div class="hero__visual rv" style="--d:220ms">
           <div class="portrait-stage" id="portraitCard">
             <span class="portrait-stage__glow" aria-hidden="true"></span>
-            <img class="portrait-stage__img" src="assets/jayesh-singh-color.png" alt="Jayesh Singh" fetchpriority="high" />
+            <img class="portrait-stage__img" src="assets/jayesh-singh-color.png" alt="Jayesh Singh" width="580" height="558" decoding="async" fetchpriority="high" />
             <div class="portrait-stage__tag">
               <span class="status-pill__dot" aria-hidden="true"></span>
               <span class="mono">LPU · MBA 2026–2028</span>
@@ -197,7 +197,7 @@
               </div>
 
               <div class="chrono">
-                <div class="chrono__dial-circle" id="chronoDial" role="slider" tabindex="0" aria-label="Interactive timeline chronometer dial. Drag to wind or click era pills." aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+                <div class="chrono__dial-circle" id="chronoDial" role="slider" tabindex="0" aria-label="Interactive timeline chronometer dial. Drag to wind or click era pills." aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-valuetext="2026 — Bloom · BrandSell Initiative">
                   <canvas class="story__bg chrono__canvas" id="chronoCanvas" aria-hidden="true"></canvas>
 
                   <div class="chrono__dial-center">
@@ -215,19 +215,19 @@
 
                 <!-- Interactive Era Quick-Pills -->
                 <div class="chrono__pills" role="tablist" aria-label="Era Quick Jump">
-                  <button class="chrono__pill on" data-era="0" type="button" aria-label="Jump to Bloom chapter">
+                  <button class="chrono__pill on" data-era="0" type="button" role="tab" aria-selected="true" aria-label="Jump to Bloom chapter">
                     <span class="chrono__pill-yr">'26</span>
                     <span class="chrono__pill-txt">Bloom</span>
                   </button>
-                  <button class="chrono__pill" data-era="1" type="button" aria-label="Jump to CavinKare chapter">
+                  <button class="chrono__pill" data-era="1" type="button" role="tab" aria-selected="false" aria-label="Jump to CavinKare chapter">
                     <span class="chrono__pill-yr">'25</span>
                     <span class="chrono__pill-txt">CavinKare</span>
                   </button>
-                  <button class="chrono__pill" data-era="2" type="button" aria-label="Jump to Only Solar chapter">
+                  <button class="chrono__pill" data-era="2" type="button" role="tab" aria-selected="false" aria-label="Jump to Only Solar chapter">
                     <span class="chrono__pill-yr">'24</span>
                     <span class="chrono__pill-txt">Only Solar</span>
                   </button>
-                  <button class="chrono__pill" data-era="3" type="button" aria-label="Jump to BTech CS & MBA chapter">
+                  <button class="chrono__pill" data-era="3" type="button" role="tab" aria-selected="false" aria-label="Jump to BTech CS & MBA chapter">
                     <span class="chrono__pill-yr">'24</span>
                     <span class="chrono__pill-txt">BTech · LPU</span>
                   </button>
@@ -460,7 +460,6 @@
                 <p class="cred-item__org">Lovely Professional University</p>
                 <div class="edu-tags">
                   <span class="edu-tag">Operations</span>
-                  <span class="edu-tag">Supply Chain</span>
                   <span class="edu-tag">BrandSell · Bloom</span>
                 </div>
               </div>
@@ -475,8 +474,7 @@
                 <p class="cred-item__org">Lovely Professional University</p>
                 <div class="edu-tags">
                   <span class="edu-tag">Computer Science</span>
-                  <span class="edu-tag">SQL</span>
-                  <span class="edu-tag">Excel &amp; Power BI</span>
+                  <span class="edu-tag">Excel · SQL · Power BI</span>
                 </div>
               </div>
             </div>
