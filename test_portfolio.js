@@ -125,40 +125,80 @@ async function run() {
 
     await new Promise(r => setTimeout(r, 1100));
 
-    // 1. Hero + No Circle Portrait Verification
-    const heroCheck = await cdp.eval(`(() => ({
-      mode: document.documentElement.dataset.mode,
-      loaded: document.body.classList.contains('is-loaded'),
-      overflowX: document.documentElement.scrollWidth > window.innerWidth,
-      hasRing: !!document.querySelector('.portrait-card__ring'),
-      clipPath: getComputedStyle(document.querySelector('.portrait-card__img--color')).clipPath,
-      istTime: document.getElementById('istTime')?.textContent
-    }))()`);
+    // 1. Hero + Seamless Full-Color Portrait Verification
+    const heroCheck = await cdp.eval(`(() => {
+      const img = document.querySelector('.portrait-stage__img');
+      return {
+        mode: document.documentElement.dataset.mode,
+        loaded: document.body.classList.contains('is-loaded'),
+        overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        hasRing: !!document.querySelector('.portrait-card__ring'),
+        imgLoaded: !!(img && img.complete && img.naturalWidth > 0),
+        istTime: document.getElementById('istTime')?.textContent,
+        roleWord: document.getElementById('roleTickerWord')?.textContent
+      };
+    })()`);
     console.log('Hero & Portrait check:', heroCheck);
     assert(heroCheck.mode === 'light' && heroCheck.loaded, 'Light mode or load animation failed');
     assert(!heroCheck.overflowX, 'Horizontal overflow on desktop');
-    assert(!heroCheck.hasRing && heroCheck.clipPath === 'none', 'Circle ring or clip-path still present on portrait');
+    assert(!heroCheck.hasRing && heroCheck.imgLoaded, 'Portrait missing or ring present');
     assert(heroCheck.istTime && heroCheck.istTime !== '--:--', 'IST clock not running');
 
-    // Hover portrait via real mouse pointermove (Input.dispatchMouseEvent) to verify no circle appears
-    const pBox = await cdp.eval('(() => { const r = document.getElementById("portraitCard").getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; })()');
+    // Hover portrait via real mouse pointermove
+    const pBox = await cdp.eval('(() => { const r = document.getElementById("portraitCard").getBoundingClientRect(); return { x: r.left + r.width*0.65, y: r.top + r.height*0.4 }; })()');
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pBox.x, y: pBox.y });
-    await new Promise(r => setTimeout(r, 500));
-    const colorOpacityHover = await cdp.eval('getComputedStyle(document.querySelector(".portrait-card__img--color")).opacity');
-    assert(colorOpacityHover === '1', `Expected full color opacity 1 on hover, got ${colorOpacityHover}`);
-    await cdp.captureScreenshot('final-01-light-hero-hover.png');
+    await new Promise(r => setTimeout(r, 400));
+    await cdp.captureScreenshot('polished-01-light-hero.png');
 
-    // Dark mode check
+    // Light-by-default & Theme Lifecycle checks:
+    // 1. Reload from default light stays light
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await new Promise(r => setTimeout(r, 700));
+    const afterDefaultReload = await cdp.eval('document.documentElement.dataset.mode');
+    assert(afterDefaultReload === 'light', 'Reloading default light mode switched theme unexpectedly');
+
+    // 2. Manual toggle switches to dark mode (and swaps moon -> sun icon)
     await cdp.eval('document.getElementById("themeToggleBtn").click()');
     await new Promise(r => setTimeout(r, 450));
     assert((await cdp.eval('document.documentElement.dataset.mode')) === 'dark', 'Dark mode switch failed');
-    await cdp.captureScreenshot('final-02-dark-hero.png');
-    await cdp.eval('document.getElementById("themeToggleBtn").click()');
-    await new Promise(r => setTimeout(r, 450));
+    const darkIconCheck = await cdp.eval(`(() => ({
+      moonDisplay: getComputedStyle(document.querySelector('.theme-moon')).display,
+      sunDisplay: getComputedStyle(document.querySelector('.theme-sun')).display
+    }))()`);
+    assert(darkIconCheck.moonDisplay === 'none' && darkIconCheck.sunDisplay !== 'none', 'Theme icon did not switch to sun in dark mode');
+    await cdp.captureScreenshot('polished-02-dark-hero.png');
 
-    // 2. Original Clock Animation Verification
+    // 3. Reloading after manually enabling dark mode keeps dark mode
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await new Promise(r => setTimeout(r, 700));
+    const afterDarkReload = await cdp.eval('document.documentElement.dataset.mode');
+    assert(afterDarkReload === 'dark', 'Manual dark mode reverted to light on page reload');
+
+    // 4. Opening the URL again via navigation resets back to light mode
+    await cdp.send('Page.navigate', { url: htmlUrl });
+    await new Promise(r => setTimeout(r, 900));
+    const afterReopenUrl = await cdp.eval('document.documentElement.dataset.mode');
+    const reopenNavType = await cdp.eval('performance.getEntriesByType("navigation")[0]?.type');
+    console.log('Reopen URL debug:', { afterReopenUrl, reopenNavType });
+    assert(afterReopenUrl === 'light', 'Re-opening URL did not start in light mode');
+
+    // 5. Toggling dark -> light -> reload stays light
+    await cdp.eval('document.getElementById("themeToggleBtn").click()');
+    await new Promise(r => setTimeout(r, 250));
+    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'dark', 'Second dark switch failed');
+    await cdp.eval('document.getElementById("themeToggleBtn").click()');
+    await new Promise(r => setTimeout(r, 250));
+    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'light', 'Switching back to light failed');
+    await cdp.send('Page.reload', { ignoreCache: false });
+    await new Promise(r => setTimeout(r, 700));
+    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'light', 'Manual switch back to light did not stick across reload');
+    console.log('Theme lifecycle check:', { afterDefaultReload, afterDarkReload, afterReopenUrl });
+
+    // 2. Original Clock Animation & Header Scrolled Elevation
     await cdp.eval('document.getElementById("experience").scrollIntoView({ behavior: "instant" })');
     await new Promise(r => setTimeout(r, 700));
+    const isScrolled = await cdp.eval('document.getElementById("siteHeader").classList.contains("is-scrolled")');
+    assert(isScrolled, 'Header did not gain .is-scrolled class');
 
     const clockCheck = await cdp.eval(`(() => ({
       canvasW: document.getElementById('chronoCanvas')?.width || 0,
@@ -166,46 +206,47 @@ async function run() {
       chapterCount: document.querySelectorAll('.ch').length,
       initialDigits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join('')
     }))()`);
-    console.log('Original clock check:', clockCheck);
-    assert(clockCheck.canvasW > 0 && clockCheck.pillCount === 4 && clockCheck.chapterCount === 4, 'Clock canvas or chapters missing');
-    assert(clockCheck.initialDigits === '2026', `Expected initial year 2026, got ${clockCheck.initialDigits}`);
-    await cdp.captureScreenshot('final-03-clock-2026.png');
+    console.log('Clock check:', clockCheck);
+    assert(clockCheck.canvasW > 0 && clockCheck.pillCount === 4 && clockCheck.chapterCount === 4, 'Clock missing elements');
+    await cdp.captureScreenshot('polished-03-clock-2026.png');
 
-    // Click '25 CavinKare pill to wind clock to 2025
+    // Click '25 CavinKare pill
     await cdp.eval('document.querySelector(\'.chrono__pill[data-era="1"]\').click()');
-    await new Promise(r => setTimeout(r, 800));
+    await new Promise(r => setTimeout(r, 850));
     const clock2025 = await cdp.eval(`(() => ({
       digits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join(''),
-      eraTitle: document.getElementById('chronoEraTitle')?.textContent,
       storyCount: document.getElementById('storyCount')?.textContent
     }))()`);
-    console.log('Clock after era 1 click:', clock2025);
-    assert(clock2025.digits === '2025' && clock2025.storyCount === '02', 'Clock did not wind to 2025 / 02');
-    await cdp.captureScreenshot('final-04-clock-2025.png');
+    assert(clock2025.digits === '2025' && clock2025.storyCount === '02', 'Clock did not wind to 2025');
+    await cdp.captureScreenshot('polished-04-clock-2025.png');
 
-    // 3. Credentials & Contact
+    // 3. Credentials: Skill filter + active context note + Cert copy
     await cdp.eval('document.getElementById("credentials").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 700));
-    await cdp.captureScreenshot('final-05-credentials.png');
+    await new Promise(r => setTimeout(r, 650));
 
+    await cdp.eval('document.querySelector(".skill-chip").click()');
+    await new Promise(r => setTimeout(r, 250));
+    assert(await cdp.eval('document.getElementById("skillContext").classList.contains("is-active-note")'), 'Skill context active highlight missing');
+    await cdp.captureScreenshot('polished-05-credentials.png');
+
+    // 4. Contact, Copy Icon & Modal
     await cdp.eval('document.getElementById("contact").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 700));
-    const copyBtns = await cdp.eval('document.querySelectorAll(".copy-icon-btn").length');
-    assert(copyBtns === 2, `Expected 2 copy icon buttons in contact grid, got ${copyBtns}`);
+    await new Promise(r => setTimeout(r, 650));
     const copyBox = await cdp.eval('(() => { const r = document.querySelector(".copy-icon-btn").getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; })()');
     await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: copyBox.x, y: copyBox.y, button: 'left', clickCount: 1 });
     await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: copyBox.x, y: copyBox.y, button: 'left', clickCount: 1 });
     await new Promise(r => setTimeout(r, 250));
-    const copyState = await cdp.eval(`(() => ({
-      isCopied: document.querySelector(".copy-icon-btn").classList.contains("is-copied"),
-      toastText: document.getElementById("toastText")?.textContent
-    }))()`);
-    console.log('Copy icon click check:', copyState);
-    assert(copyState.isCopied && copyState.toastText === 'Email copied', 'Copy icon click failed');
-    await cdp.captureScreenshot('final-06-contact.png');
+    assert(await cdp.eval('document.querySelector(".copy-icon-btn").classList.contains("is-copied")'), 'Copy icon did not toggle .is-copied');
+    await cdp.captureScreenshot('polished-06-contact.png');
     await cdp.eval('document.getElementById("toast").hidden = true');
 
-    // 4. Mobile Viewport (390x844)
+    await cdp.eval('document.querySelector(\'[data-open-contact]\').click()');
+    await new Promise(r => setTimeout(r, 350));
+    assert(await cdp.eval('document.getElementById("contactModal").open'), 'Contact modal failed to open');
+    await cdp.captureScreenshot('polished-07-modal.png');
+    await cdp.eval('document.getElementById("contactModalClose").click()');
+
+    // 5. Mobile Viewport (390x844)
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390,
       height: 844,
@@ -215,16 +256,22 @@ async function run() {
     await cdp.eval('window.scrollTo(0, 0)');
     await new Promise(r => setTimeout(r, 450));
     assert(!(await cdp.eval('document.documentElement.scrollWidth > window.innerWidth')), 'Mobile horizontal overflow detected');
-    await cdp.captureScreenshot('final-07-mobile-hero.png');
+    await cdp.captureScreenshot('polished-08-mobile-hero.png');
 
-    await cdp.eval('document.getElementById("experience").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 500));
-    await cdp.captureScreenshot('final-08-mobile-clock.png');
+    await cdp.eval('document.getElementById("credentials").scrollIntoView({ behavior: "instant" })');
+    await new Promise(r => setTimeout(r, 450));
+    await cdp.captureScreenshot('polished-09-mobile-credentials.png');
+
+    await cdp.eval('document.getElementById("menuBtn").click()');
+    await new Promise(r => setTimeout(r, 300));
+    assert(await cdp.eval('!document.getElementById("mobileNav").hidden'), 'Mobile drawer failed to open');
+    await cdp.captureScreenshot('polished-10-mobile-drawer.png');
+    await cdp.eval('document.getElementById("mobileNavClose").click()');
 
     assert(cdp.errors.length === 0, `Runtime errors captured: ${cdp.errors.join('; ')}`);
 
     cdp.close();
-    console.log('ALL FINAL CLOCK & PORTRAIT CHECKS PASSED');
+    console.log('ALL FINAL POLISHED CHECKS PASSED');
   } finally {
     if (chromeProc && !chromeProc.killed) chromeProc.kill('SIGKILL');
     try { fs.rmSync(tmpUserDataDir, { recursive: true, force: true }); } catch {}

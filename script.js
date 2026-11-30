@@ -341,12 +341,14 @@
     });
   }
 
-  /* ---------------- Top Scroll Progress Hairline ---------------- */
+  /* ---------------- Top Scroll Progress Hairline & Header Elevation ---------------- */
   function initScrollMotion() {
+    const header = $('#siteHeader');
     const update = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const p = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       root.style.setProperty('--scroll-p', p.toFixed(4));
+      if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
     };
 
     let ticking = false;
@@ -371,8 +373,8 @@
     const sun = $('.theme-sun');
     const meta = $('meta[name="theme-color"]');
 
-    if (moon) moon.hidden = isDark;
-    if (sun) sun.hidden = !isDark;
+    if (moon) moon.toggleAttribute('hidden', isDark);
+    if (sun) sun.toggleAttribute('hidden', !isDark);
     if (btn) {
       btn.setAttribute('aria-pressed', String(isDark));
       btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -382,11 +384,13 @@
     }
   }
 
+  const THEME_SESSION_KEY = 'jayesh-theme-session';
+
   function applyTheme(nextMode) {
     const commit = () => {
       root.dataset.mode = nextMode;
       try {
-        localStorage.setItem('jayesh-theme-v3', nextMode);
+        sessionStorage.setItem(THEME_SESSION_KEY, nextMode);
       } catch {
         /* ignore storage errors */
       }
@@ -402,6 +406,9 @@
 
   function initTheme() {
     syncThemeUI();
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) syncThemeUI();
+    });
     $('#themeToggleBtn')?.addEventListener('click', () => {
       applyTheme(root.dataset.mode === 'dark' ? 'light' : 'dark');
     });
@@ -447,8 +454,11 @@
     if (!track || !pill || !activeEl || track.offsetParent === null) return;
     const trackRect = track.getBoundingClientRect();
     const itemRect = activeEl.getBoundingClientRect();
+    const x = itemRect.left - trackRect.left - track.clientLeft;
+    const y = itemRect.top - trackRect.top - track.clientTop;
     pill.style.width = `${itemRect.width}px`;
-    pill.style.transform = `translateX(${itemRect.left - trackRect.left}px)`;
+    pill.style.height = `${itemRect.height}px`;
+    pill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
     pill.style.opacity = '1';
   }
 
@@ -525,41 +535,32 @@
     updateActive();
   }
 
-  /* ---------------- Interactive Portrait (Full B&W to Color + 3D Depth, No Circle) ---------------- */
+  /* ---------------- Interactive Portrait Stage (3D Parallax Depth) ---------------- */
   function initPortrait() {
-    const card = $('#portraitCard');
-    const hint = $('#portraitHint');
-    if (!card) return;
+    const stage = $('#portraitCard');
+    if (!stage || reducedMotion) return;
 
-    card.addEventListener('click', () => {
-      const locked = card.classList.toggle('is-color');
-      card.setAttribute('aria-pressed', String(locked));
-      if (hint) hint.textContent = locked ? 'Color locked · Tap reset' : 'Hover or tap';
-    });
-
-    if (reducedMotion) return;
-
-    card.addEventListener('pointermove', (e) => {
+    stage.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const rect = card.getBoundingClientRect();
+      const rect = stage.getBoundingClientRect();
       const dx = (e.clientX - rect.left) / rect.width - 0.5;
       const dy = (e.clientY - rect.top) / rect.height - 0.5;
 
-      card.style.setProperty('--rx', `${(-dy * 7).toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${(dx * 8).toFixed(2)}deg`);
-      card.style.setProperty('--px-shift', `${(dx * 6).toFixed(1)}px`);
-      card.style.setProperty('--py-shift', `${(dy * 5).toFixed(1)}px`);
-      card.style.setProperty('--gx', `${(-dx * 12).toFixed(1)}px`);
-      card.style.setProperty('--gy', `${(-dy * 12).toFixed(1)}px`);
+      stage.style.setProperty('--rx', `${(-dy * 5.5).toFixed(2)}deg`);
+      stage.style.setProperty('--ry', `${(dx * 6.5).toFixed(2)}deg`);
+      stage.style.setProperty('--px-shift', `${(dx * 7).toFixed(1)}px`);
+      stage.style.setProperty('--py-shift', `${(dy * 5).toFixed(1)}px`);
+      stage.style.setProperty('--gx', `${(-dx * 14).toFixed(1)}px`);
+      stage.style.setProperty('--gy', `${(-dy * 14).toFixed(1)}px`);
     });
 
-    card.addEventListener('pointerleave', () => {
-      card.style.setProperty('--rx', '0deg');
-      card.style.setProperty('--ry', '0deg');
-      card.style.setProperty('--px-shift', '0px');
-      card.style.setProperty('--py-shift', '0px');
-      card.style.setProperty('--gx', '0px');
-      card.style.setProperty('--gy', '0px');
+    stage.addEventListener('pointerleave', () => {
+      stage.style.setProperty('--rx', '0deg');
+      stage.style.setProperty('--ry', '0deg');
+      stage.style.setProperty('--px-shift', '0px');
+      stage.style.setProperty('--py-shift', '0px');
+      stage.style.setProperty('--gx', '0px');
+      stage.style.setProperty('--gy', '0px');
     });
   }
 
@@ -588,8 +589,19 @@
     let clockProgress = 0;
     let targetProgress = 0;
     let isDragging = false;
+    let lockSyncUntil = 0;
     let ctx = null;
     let dialSize = 280;
+
+    const getToneColors = (idx, isDark) => {
+      const tones = [
+        { main: isDark ? '#34D399' : '#059669', soft: isDark ? 'rgba(52, 211, 153, 0.24)' : 'rgba(5, 150, 105, 0.18)' },
+        { main: isDark ? '#FF7849' : '#F04E23', soft: isDark ? 'rgba(255, 120, 73, 0.24)' : 'rgba(240, 78, 35, 0.18)' },
+        { main: isDark ? '#FBBF24' : '#D97706', soft: isDark ? 'rgba(251, 191, 36, 0.24)' : 'rgba(217, 119, 6, 0.18)' },
+        { main: isDark ? '#818CF8' : '#4F46E5', soft: isDark ? 'rgba(129, 140, 248, 0.24)' : 'rgba(79, 70, 229, 0.18)' }
+      ];
+      return tones[idx] || tones[1];
+    };
 
     const resizeCanvas = () => {
       if (!canvas) return;
@@ -610,11 +622,12 @@
       const cy = w / 2;
       const outerR = w * 0.395;
       const innerR = w * 0.30;
-      const accent = isDark ? '#FF7849' : '#F04E23';
-      const accentSoft = isDark ? 'rgba(255, 120, 73, 0.24)' : 'rgba(240, 78, 35, 0.18)';
+      const tone = getToneColors(currentIdx, isDark);
+      const accent = tone.main;
+      const accentSoft = tone.soft;
       const tickCol = isDark ? 'rgba(185, 178, 209, 0.3)' : 'rgba(234, 88, 12, 0.24)';
       const ringCol = isDark ? 'rgba(255, 120, 73, 0.18)' : 'rgba(249, 115, 22, 0.18)';
-      const labelCol = isDark ? 'rgba(248, 246, 255, 0.78)' : 'rgba(86, 78, 104, 0.8)';
+      const labelCol = isDark ? 'rgba(248, 246, 255, 0.72)' : 'rgba(86, 78, 104, 0.75)';
 
       ctx.clearRect(0, 0, w, w);
 
@@ -667,7 +680,7 @@
         ctx.beginPath();
         ctx.arc(cx, cy, outerR, startAngle, handAngle, true);
         ctx.strokeStyle = accent;
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 2.8;
         ctx.lineCap = 'round';
         ctx.stroke();
       }
@@ -677,19 +690,19 @@
       ctx.moveTo(cx + Math.cos(handAngle) * (innerR * 0.85), cy + Math.sin(handAngle) * (innerR * 0.85));
       ctx.lineTo(cx + Math.cos(handAngle) * outerR, cy + Math.sin(handAngle) * outerR);
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       // Glowing orbital tip node
       const hx = cx + Math.cos(handAngle) * outerR;
       const hy = cy + Math.sin(handAngle) * outerR;
       ctx.beginPath();
-      ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+      ctx.arc(hx, hy, 8.5, 0, Math.PI * 2);
       ctx.fillStyle = accentSoft;
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(hx, hy, 4, 0, Math.PI * 2);
+      ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = accent;
       ctx.fill();
 
@@ -700,12 +713,13 @@
         { a: -Math.PI * 1.5, label: "'24" },
         { a: 0, label: 'LPU' }
       ];
-      ctx.font = `600 10px ${getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace'}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      markers.forEach((m) => {
+      markers.forEach((m, idx) => {
         const mr = outerR + 15;
-        ctx.fillStyle = labelCol;
+        const isCurrent = idx === currentIdx;
+        ctx.font = `${isCurrent ? '700' : '600'} 10px ${getComputedStyle(document.body).getPropertyValue('--mono') || 'monospace'}`;
+        ctx.fillStyle = isCurrent ? accent : labelCol;
         ctx.fillText(m.label, cx + Math.cos(m.a) * mr, cy + Math.sin(m.a) * mr);
       });
     };
@@ -738,21 +752,25 @@
     };
 
     const updateFromScroll = () => {
-      if (isDragging) return;
-      const rect = story.getBoundingClientRect();
-      const scrollable = Math.max(1, story.offsetHeight - window.innerHeight * 0.72);
-      const rawP = Math.min(1, Math.max(0, (window.innerHeight * 0.35 - rect.top) / scrollable));
+      if (isDragging || performance.now() < lockSyncUntil) return;
+
+      const firstRect = chapters[0].getBoundingClientRect();
+      const lastRect = chapters[chapters.length - 1].getBoundingClientRect();
+      const probeY = window.innerHeight * 0.45;
+
+      const startCenter = firstRect.top + firstRect.height * 0.45;
+      const endCenter = lastRect.top + lastRect.height * 0.45;
+      const span = Math.max(1, endCenter - startCenter);
+      const rawP = Math.min(1, Math.max(0, (probeY - startCenter) / span));
 
       targetProgress = rawP;
       story.style.setProperty('--story-p', Math.max(0.04, rawP).toFixed(4));
 
-      // Determine nearest chapter center in viewport
-      const probeY = window.innerHeight * 0.42;
       let bestIdx = 0;
       let bestDist = Infinity;
       chapters.forEach((ch, idx) => {
         const r = ch.getBoundingClientRect();
-        const center = r.top + r.height * 0.4;
+        const center = r.top + r.height * 0.45;
         const dist = Math.abs(center - probeY);
         if (dist < bestDist) {
           bestDist = dist;
@@ -768,6 +786,7 @@
     const jumpToChapter = (idx) => {
       const target = chapters[idx];
       if (!target) return;
+      lockSyncUntil = performance.now() + 750;
       setActiveChapter(idx, true);
       target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
     };
@@ -888,8 +907,9 @@
     const context = $('#skillContext');
     const defaultContext = 'Select a category or click any skill to inspect its context.';
 
-    const setContextText = (text) => {
+    const setContextText = (text, isNote = false) => {
       if (!context) return;
+      context.classList.toggle('is-active-note', isNote);
       if (reducedMotion) {
         context.textContent = text;
         return;
@@ -925,12 +945,12 @@
         chips.forEach((c) => c.classList.remove('active'));
 
         if (alreadyActive) {
-          setContextText(defaultContext);
+          setContextText(defaultContext, false);
           return;
         }
 
         chip.classList.add('active');
-        setContextText(`${chip.textContent.trim()}: ${chip.dataset.note || ''}`);
+        setContextText(`${chip.textContent.trim()}: ${chip.dataset.note || ''}`, true);
       });
     });
 

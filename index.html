@@ -15,12 +15,32 @@
   <link rel="stylesheet" href="styles.css" />
 
   <script>
-    try {
-      var saved = localStorage.getItem('jayesh-theme-v3');
-      document.documentElement.dataset.mode = saved === 'dark' ? 'dark' : 'light';
-    } catch (e) {
-      document.documentElement.dataset.mode = 'light';
-    }
+    (function () {
+      var KEY = 'jayesh-theme-session';
+      var mode = 'light';
+      try {
+        localStorage.removeItem('jayesh-theme-v3');
+      } catch (e) {}
+      try {
+        var navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+        var navType = navEntries && navEntries.length ? navEntries[0].type : '';
+        var isReload = navType === 'reload' || (!navType && performance.navigation && performance.navigation.type === 1);
+        var isBackForward = navType === 'back_forward' || (!navType && performance.navigation && performance.navigation.type === 2);
+
+        if ((isReload || isBackForward) && sessionStorage.getItem(KEY) === 'dark') {
+          mode = 'dark';
+        } else {
+          sessionStorage.removeItem(KEY);
+        }
+      } catch (e) {
+        mode = 'light';
+      }
+      document.documentElement.dataset.mode = mode;
+      if (mode === 'dark') {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#141026');
+      }
+    })();
   </script>
 </head>
 <body>
@@ -147,15 +167,14 @@
         </div>
 
         <div class="hero__visual rv" style="--d:220ms">
-          <button class="portrait-card" id="portraitCard" type="button" aria-label="Hover or tap to toggle color portrait" aria-pressed="false">
-            <span class="portrait-card__glow" aria-hidden="true"></span>
-            <img class="portrait-card__img portrait-card__img--bw" src="assets/jayesh-singh.png" alt="Jayesh Singh" fetchpriority="high" />
-            <img class="portrait-card__img portrait-card__img--color" src="assets/jayesh-singh-color.png" alt="" aria-hidden="true" />
-            <span class="portrait-card__tag">
+          <div class="portrait-stage" id="portraitCard">
+            <span class="portrait-stage__glow" aria-hidden="true"></span>
+            <img class="portrait-stage__img" src="assets/jayesh-singh-color.png" alt="Jayesh Singh" fetchpriority="high" />
+            <div class="portrait-stage__tag">
+              <span class="status-pill__dot" aria-hidden="true"></span>
               <span class="mono">LPU · MBA 2026–2028</span>
-              <span class="portrait-card__hint" id="portraitHint">Hover or tap</span>
-            </span>
-          </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -516,9 +535,13 @@
         <div class="panel interests-panel spotlight-card rv">
           <div class="interests-panel__inner">
             <span class="skill-group__label mono">Interests</span>
-            <p class="interests-panel__text">
-              Business and operations documentaries · Business strategy reading (<em>Blue Ocean Strategy</em>, <em>Make Epic Money</em>) · Strategic gaming · Music · Market trend analysis
-            </p>
+            <div class="chip-row" aria-label="Personal interests">
+              <span class="interest-chip">Business &amp; operations documentaries</span>
+              <span class="interest-chip">Business strategy reading (<em>Blue Ocean Strategy</em>, <em>Make Epic Money</em>)</span>
+              <span class="interest-chip">Strategic gaming</span>
+              <span class="interest-chip">Music</span>
+              <span class="interest-chip">Market trend analysis</span>
+            </div>
           </div>
         </div>
       </div>

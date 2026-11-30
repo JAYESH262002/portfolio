@@ -1,6 +1,6 @@
 # Jayesh Singh — Portfolio
 
-A minimal, interactive single-page portfolio built with vanilla HTML, CSS, and JavaScript.
+A minimal, animated single-page portfolio built with vanilla HTML, CSS, and JavaScript.
 
 ## Local Preview
 
@@ -12,10 +12,10 @@ Open [http://localhost:8080](http://localhost:8080).
 
 ## Structure
 
-- `index.html`: Semantic markup covering Overview, Experience & Ventures (CavinKare, Bloom under BrandSell, Only Solar), Skills, Education, Certifications, Interests, and Contact.
-- `styles.css`: Warm linen light mode and charcoal dark mode with View Transitions, responsive layout, and print styles.
-- `script.js`: Theme switching, scroll-spy navigation, interactive portrait color/tilt preview, experience filtering and collapsible details, skill context inspector, clipboard copy toast, mobile drawer, and contact modal.
-- `test_portfolio.js`: Headless Chrome verification script.
+- `index.html`: Overview, Experience & Chronology (Bloom under BrandSell, CavinKare, Only Solar, LPU Education), interactive Skills, Education timeline, Certifications, Interests, Contact, mobile navigation drawer, and email draft modal.
+- `styles.css`: Warm sunlit ivory default light mode with coral, mint, amber, and indigo accents, manual session dark mode (persisting on page reload after manual toggle, resetting to light mode on fresh link/URL visits), responsive grid, and print styles.
+- `script.js`: Interactive dot-field backdrop, role ticker, 3D parallax portrait stage, live IST clock, sliding pill navigation, original scroll-linked chronometer canvas & rolling year odometer, FLIP skill filters, and clipboard copy controls.
+- `test_portfolio.js`: Headless Chrome verification suite.
 
 ## Verification
 
