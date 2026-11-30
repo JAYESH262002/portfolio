@@ -169,8 +169,8 @@
         ctx.beginPath();
         ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
         ctx.strokeStyle = isDark
-          ? `rgba(59, 130, 246, ${rp.alpha * 0.35})`
-          : `rgba(15, 98, 254, ${rp.alpha * 0.25})`;
+          ? `rgba(255, 120, 73, ${rp.alpha * 0.42})`
+          : `rgba(240, 78, 35, ${rp.alpha * 0.3})`;
         ctx.lineWidth = 1.25;
         ctx.stroke();
       }
@@ -213,13 +213,13 @@
         d.x += d.vx;
         d.y += d.vy;
 
-        const baseAlpha = isDark ? 0.11 : 0.12;
-        const alpha = baseAlpha + proximity * 0.36;
+        const baseAlpha = isDark ? 0.12 : 0.14;
+        const alpha = baseAlpha + proximity * 0.42;
         const size = 1.15 + proximity * 1.4;
 
         ctx.fillStyle = proximity > 0.15
-          ? (isDark ? `rgba(59, 130, 246, ${alpha})` : `rgba(15, 98, 254, ${alpha})`)
-          : (isDark ? `rgba(148, 163, 184, ${baseAlpha})` : `rgba(15, 23, 42, ${baseAlpha})`);
+          ? (isDark ? `rgba(255, 120, 73, ${alpha})` : `rgba(240, 78, 35, ${alpha})`)
+          : (isDark ? `rgba(185, 178, 209, ${baseAlpha})` : `rgba(234, 88, 12, ${baseAlpha})`);
 
         ctx.beginPath();
         ctx.arc(d.x, d.y, size, 0, Math.PI * 2);
@@ -378,7 +378,7 @@
       btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
     }
     if (meta) {
-      meta.setAttribute('content', isDark ? '#0B1120' : '#F8FAFC');
+      meta.setAttribute('content', isDark ? '#141026' : '#FFFBF5');
     }
   }
 
@@ -386,7 +386,7 @@
     const commit = () => {
       root.dataset.mode = nextMode;
       try {
-        localStorage.setItem('jayesh-theme-v2', nextMode);
+        localStorage.setItem('jayesh-theme-v3', nextMode);
       } catch {
         /* ignore storage errors */
       }
@@ -610,11 +610,11 @@
       const cy = w / 2;
       const outerR = w * 0.395;
       const innerR = w * 0.30;
-      const accent = isDark ? '#3B82F6' : '#0F62FE';
-      const accentSoft = isDark ? 'rgba(59, 130, 246, 0.22)' : 'rgba(15, 98, 254, 0.16)';
-      const tickCol = isDark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(15, 23, 42, 0.2)';
-      const ringCol = isDark ? 'rgba(148, 163, 184, 0.16)' : 'rgba(15, 23, 42, 0.1)';
-      const labelCol = isDark ? 'rgba(241, 245, 249, 0.7)' : 'rgba(15, 23, 42, 0.6)';
+      const accent = isDark ? '#FF7849' : '#F04E23';
+      const accentSoft = isDark ? 'rgba(255, 120, 73, 0.24)' : 'rgba(240, 78, 35, 0.18)';
+      const tickCol = isDark ? 'rgba(185, 178, 209, 0.3)' : 'rgba(234, 88, 12, 0.24)';
+      const ringCol = isDark ? 'rgba(255, 120, 73, 0.18)' : 'rgba(249, 115, 22, 0.18)';
+      const labelCol = isDark ? 'rgba(248, 246, 255, 0.78)' : 'rgba(86, 78, 104, 0.8)';
 
       ctx.clearRect(0, 0, w, w);
 

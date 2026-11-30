@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jayesh Singh — Operations, Distribution &amp; Ventures</title>
   <meta name="description" content="Portfolio of Jayesh Singh — MBA (Operations) candidate and BTech Computer Science graduate with FMCG distribution experience at CavinKare, lighting resale at Only Solar, and campus venture Bloom." />
-  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="theme-color" content="#FFFBF5" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,7 +16,7 @@
 
   <script>
     try {
-      var saved = localStorage.getItem('jayesh-theme-v2');
+      var saved = localStorage.getItem('jayesh-theme-v3');
       document.documentElement.dataset.mode = saved === 'dark' ? 'dark' : 'light';
     } catch (e) {
       document.documentElement.dataset.mode = 'light';
@@ -113,15 +113,15 @@
           </p>
 
           <div class="hero__highlights rv" style="--d:310ms" aria-label="Quick experience highlights">
-            <button class="highlight-pill spotlight-card" type="button" data-jump-chapter="0">
+            <button class="highlight-pill spotlight-card" data-tone="mint" type="button" data-jump-chapter="0">
               <strong class="tnum" data-count-prefix="~₹" data-count-to="60000">~₹60,000</strong>
               <span>Revenue · Bloom (BrandSell)</span>
             </button>
-            <button class="highlight-pill spotlight-card" type="button" data-jump-chapter="1">
+            <button class="highlight-pill spotlight-card" data-tone="coral" type="button" data-jump-chapter="1">
               <strong class="tnum" data-count-prefix="~" data-count-to="50" data-count-suffix=" / day">~50 / day</strong>
               <span>Outlets across 6 beats · CavinKare</span>
             </button>
-            <button class="highlight-pill spotlight-card" type="button" data-jump-chapter="2">
+            <button class="highlight-pill spotlight-card" data-tone="amber" type="button" data-jump-chapter="2">
               <strong class="tnum" data-count-to="1" data-count-suffix=" Year">1 Year</strong>
               <span>Lighting resale · Only Solar</span>
             </button>
@@ -245,7 +245,7 @@
 
               <ol class="story__list" id="storyList">
                 <!-- Chapter 0: Bloom -->
-                <li class="ch ch--now on spotlight-card" id="ch-0" data-era="0" data-y="2026" data-when="BrandSell · Vision NXT 2026" data-title="Bloom · BrandSell Initiative">
+                <li class="ch ch--now on spotlight-card" data-tone="mint" id="ch-0" data-era="0" data-y="2026" data-when="BrandSell · Vision NXT 2026" data-title="Bloom · BrandSell Initiative">
                   <div class="ch__top">
                     <span class="badge badge--accent">College Venture</span>
                     <p class="ch__date mono">BrandSell Initiative</p>
@@ -273,7 +273,7 @@
                 </li>
 
                 <!-- Chapter 1: CavinKare -->
-                <li class="ch spotlight-card" id="ch-1" data-era="1" data-y="2025" data-when="Oct 2025 — Feb 2026" data-title="Sales Representative · CavinKare">
+                <li class="ch spotlight-card" data-tone="coral" id="ch-1" data-era="1" data-y="2025" data-when="Oct 2025 — Feb 2026" data-title="Sales Representative · CavinKare">
                   <div class="ch__top">
                     <span class="badge">FMCG Distribution</span>
                     <p class="ch__date mono">Oct 2025 — Feb 2026</p>
@@ -313,7 +313,7 @@
                 </li>
 
                 <!-- Chapter 2: Only Solar -->
-                <li class="ch spotlight-card" id="ch-2" data-era="2" data-y="2024" data-when="Sep 2024 — Sep 2025" data-title="Co-Founder · Only Solar">
+                <li class="ch spotlight-card" data-tone="amber" id="ch-2" data-era="2" data-y="2024" data-when="Sep 2024 — Sep 2025" data-title="Co-Founder · Only Solar">
                   <div class="ch__top">
                     <span class="badge">Venture</span>
                     <p class="ch__date mono">Sep 2024 — Sep 2025</p>
@@ -329,7 +329,7 @@
                 </li>
 
                 <!-- Chapter 3: Education Foundation -->
-                <li class="ch spotlight-card" id="ch-3" data-era="3" data-y="2024" data-when="Graduated 2024 · MBA 2026–2028" data-title="BTech CSE &amp; MBA Operations · LPU">
+                <li class="ch spotlight-card" data-tone="indigo" id="ch-3" data-era="3" data-y="2024" data-when="Graduated 2024 · MBA 2026–2028" data-title="BTech CSE &amp; MBA Operations · LPU">
                   <div class="ch__top">
                     <span class="badge">Education</span>
                     <p class="ch__date mono">2024 → 2026–2028</p>
@@ -548,7 +548,7 @@
       </div>
 
       <div class="contact-grid rv" style="--d:90ms">
-        <div class="contact-card spotlight-card">
+        <div class="contact-card spotlight-card" data-tone="coral">
           <div class="contact-card__top">
             <span class="mono contact-card__k">Email</span>
             <button class="copy-icon-btn" type="button" data-copy="jayeshsingh9b@gmail.com" data-copy-label="Email" aria-label="Copy email address" title="Copy email">
@@ -562,7 +562,7 @@
           <span class="contact-card__meta">Direct mail</span>
         </div>
 
-        <div class="contact-card spotlight-card">
+        <div class="contact-card spotlight-card" data-tone="mint">
           <div class="contact-card__top">
             <span class="mono contact-card__k">Phone</span>
             <button class="copy-icon-btn" type="button" data-copy="+91 8957196321" data-copy-label="Phone number" aria-label="Copy phone number" title="Copy phone number">
@@ -576,13 +576,13 @@
           <span class="contact-card__meta">Direct call</span>
         </div>
 
-        <div class="contact-card spotlight-card">
+        <div class="contact-card spotlight-card" data-tone="indigo">
           <span class="mono contact-card__k">LinkedIn</span>
           <a class="contact-card__v" href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer">linkedin.com/in/jsingh26 ↗</a>
           <span class="contact-card__meta">Profile &amp; updates</span>
         </div>
 
-        <div class="contact-card spotlight-card">
+        <div class="contact-card spotlight-card" data-tone="amber">
           <span class="mono contact-card__k">Location</span>
           <p class="contact-card__v">Phagwara, Punjab, India</p>
           <span class="contact-card__meta">MBA (Operations) · LPU</span>
