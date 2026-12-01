@@ -788,10 +788,10 @@ html[data-mode="dark"] .hero__ambient {
 
 .portrait-stage__glow {
   position: absolute;
-  inset: 4% 6% 12%;
+  inset: 2% 4% 10%;
   background:
-    radial-gradient(58% 58% at 48% 42%, rgba(251, 146, 60, 0.28), transparent 72%),
-    radial-gradient(50% 50% at 68% 58%, rgba(16, 185, 129, 0.18), transparent 74%);
+    radial-gradient(58% 58% at 48% 40%, rgba(249, 115, 22, 0.34), transparent 72%),
+    radial-gradient(52% 52% at 66% 54%, rgba(16, 185, 129, 0.22), transparent 74%);
   filter: blur(28px);
   pointer-events: none;
   opacity: calc(1 - var(--hero-disp, 0) * 0.75);
@@ -801,12 +801,13 @@ html[data-mode="dark"] .hero__ambient {
 
 .portrait-stage__img {
   position: relative;
+  z-index: 1;
   width: 96%;
   height: 96%;
   object-fit: contain;
   object-position: bottom center;
   pointer-events: none;
-  opacity: calc(var(--portrait-img-op, 0.94) * (1 - var(--hero-disp, 0) * 0.98));
+  opacity: clamp(0, calc(1 - var(--hero-disp, 0) * 1.25), 1);
   -webkit-mask-image: linear-gradient(to bottom, #000 66%, rgba(0, 0, 0, 0.62) 84%, transparent 99%);
   mask-image: linear-gradient(to bottom, #000 66%, rgba(0, 0, 0, 0.62) 84%, transparent 99%);
   filter: drop-shadow(0 18px 34px rgba(29, 24, 41, 0.12));
@@ -815,7 +816,6 @@ html[data-mode="dark"] .hero__ambient {
 }
 
 html[data-mode="dark"] .portrait-stage__img {
-  --portrait-img-op: 0.76;
   filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.45));
 }
 
