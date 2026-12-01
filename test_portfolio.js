@@ -125,15 +125,18 @@ async function run() {
 
     await new Promise(r => setTimeout(r, 1100));
 
-    // 1. Hero + Seamless Full-Color Portrait Verification
+    // 1. Hero + Seamless Full-Color Portrait + Kinetic Portrait Canvas Verification
     const heroCheck = await cdp.eval(`(() => {
       const img = document.querySelector('.portrait-stage__img');
+      const pCanvas = document.getElementById('portraitCanvas');
       return {
         mode: document.documentElement.dataset.mode,
         loaded: document.body.classList.contains('is-loaded'),
         overflowX: document.documentElement.scrollWidth > window.innerWidth,
         hasRing: !!document.querySelector('.portrait-card__ring'),
         imgLoaded: !!(img && img.complete && img.naturalWidth > 0),
+        portraitCanvasW: pCanvas?.width || 0,
+        proofCount: document.querySelectorAll('.proof-cell').length,
         istTime: document.getElementById('istTime')?.textContent,
         roleWord: document.getElementById('roleTickerWord')?.textContent
       };
@@ -141,14 +144,26 @@ async function run() {
     console.log('Hero & Portrait check:', heroCheck);
     assert(heroCheck.mode === 'light' && heroCheck.loaded, 'Light mode or load animation failed');
     assert(!heroCheck.overflowX, 'Horizontal overflow on desktop');
-    assert(!heroCheck.hasRing && heroCheck.imgLoaded, 'Portrait missing or ring present');
+    assert(!heroCheck.hasRing && heroCheck.imgLoaded && heroCheck.portraitCanvasW > 0, 'Portrait or kinetic canvas missing');
+    assert(heroCheck.proofCount === 4, 'Editorial proof strip should have 4 cells');
     assert(heroCheck.istTime && heroCheck.istTime !== '--:--', 'IST clock not running');
 
-    // Hover portrait via real mouse pointermove
-    const pBox = await cdp.eval('(() => { const r = document.getElementById("portraitCard").getBoundingClientRect(); return { x: r.left + r.width*0.65, y: r.top + r.height*0.4 }; })()');
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pBox.x, y: pBox.y });
-    await new Promise(r => setTimeout(r, 400));
+    // Capture resting hero cleanly first, then hover/click shoulder rim
     await cdp.captureScreenshot('polished-01-light-hero.png');
+    const pBox = await cdp.eval('(() => { const r = document.getElementById("portraitCard").getBoundingClientRect(); return { x: r.left + r.width*0.62, y: r.top + r.height*0.68 }; })()');
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: pBox.x, y: pBox.y });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pBox.x, y: pBox.y, button: 'left', clickCount: 1 });
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pBox.x, y: pBox.y, button: 'left', clickCount: 1 });
+    await new Promise(r => setTimeout(r, 320));
+
+    // Check scroll-driven portrait particle dispersion + proof strip view
+    await cdp.eval('window.scrollTo({ top: 280, behavior: "instant" })');
+    await new Promise(r => setTimeout(r, 320));
+    const dispVal = await cdp.eval('parseFloat(getComputedStyle(document.getElementById("portraitCard")).getPropertyValue("--hero-disp") || "0")');
+    assert(dispVal > 0.25, `Portrait dispersion did not respond to scroll: ${dispVal}`);
+    await cdp.captureScreenshot('polished-12-hero-dispersion.png');
+    await cdp.eval('window.scrollTo({ top: 0, behavior: "instant" })');
+    await new Promise(r => setTimeout(r, 250));
 
     // Light-by-default & Theme Lifecycle checks:
     // 1. Reload from default light stays light
@@ -193,6 +208,22 @@ async function run() {
     await new Promise(r => setTimeout(r, 700));
     assert((await cdp.eval('document.documentElement.dataset.mode')) === 'light', 'Manual switch back to light did not stick across reload');
     console.log('Theme lifecycle check:', { afterDefaultReload, afterDarkReload, afterReopenUrl });
+
+    // 1b. Perspective & Approach section: morphing canvas, tabs, and accordion
+    await cdp.eval('document.getElementById("approach").scrollIntoView({ behavior: "instant" })');
+    await new Promise(r => setTimeout(r, 500));
+    await cdp.eval('document.querySelector(\'[data-perspective="1"]\').click()');
+    await new Promise(r => setTimeout(r, 300));
+    await cdp.eval('document.querySelector(\'[data-acc-index="1"] .acc-trigger\').click()');
+    await new Promise(r => setTimeout(r, 300));
+    const approachCheck = await cdp.eval(`(() => ({
+      canvasW: document.getElementById('perspectiveCanvas')?.width || 0,
+      shape: document.getElementById('perspectiveShapeLabel')?.textContent,
+      accOpen: document.querySelector('[data-acc-index="1"]')?.classList.contains('is-open')
+    }))()`);
+    console.log('Approach check:', approachCheck);
+    assert(approachCheck.canvasW > 0 && approachCheck.shape === 'Outreach Ripples' && approachCheck.accOpen, 'Perspective showcase or accordion failed');
+    await cdp.captureScreenshot('polished-13-approach.png');
 
     // 2. Original Clock Animation & Header Scrolled Elevation
     await cdp.eval('document.getElementById("experience").scrollIntoView({ behavior: "instant" })');
