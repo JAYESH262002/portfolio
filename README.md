@@ -1,6 +1,6 @@
 # Jayesh Singh — Portfolio
 
-A minimal, animated single-page portfolio built with vanilla HTML, CSS, and JavaScript.
+A refined single-page portfolio built with vanilla HTML, CSS, and JavaScript.
 
 ## Local Preview
 
@@ -12,10 +12,11 @@ Open [http://localhost:8080](http://localhost:8080).
 
 ## Structure
 
-- `index.html`: Editorial hero with kinetic portrait + proof strip (`Bloom` under BrandSell, `CavinKare`, `Only Solar`), Three-Lens Perspective & Approach section, interactive Experience Chronology, Skills, Education timeline, Certifications, Interests, Contact, mobile drawer, and email draft modal.
-- `styles.css`: Warm sunlit ivory default light mode (`#FFFBF5`) with editorial `Instrument Serif` + `Onest` + `DM Mono` pairing, high-contrast sunset coral/mint/amber/indigo accents, manual session dark mode (persisting on page reload after manual toggle, resetting to light mode on fresh link/URL visits), responsive grid, and print styles.
-- `script.js`: Viewport-culled 2D kinetic portrait matrix (hover magnetic swirl, click sonar wave, and scroll dispersion), 3-mode morphing particle showcase (`Route Wave`, `Outreach Ripples`, `Connected Systems`), interactive dot-field backdrop, role ticker, live IST clock, sliding pill navigation, rotating chronometer canvas & year odometer, FLIP skill filters, accordion, and clipboard copy controls.
-- `test_portfolio.js`: Headless Chrome verification suite.
+- `index.html`: Editorial hero with serene fiber-backdrop atmosphere, borderless studio portrait integrated into the hero background, and key metrics strip (`Bloom` under BrandSell, `CavinKare`, `LPU` BTech + MBA), Three-Lens Operating Blueprint & Approach, interactive Experience Chronology, Skills (including Python & Pandas), Education timeline, Certifications, Interests, Contact (with dynamic `resume/` folder download), mobile drawer, and email draft modal.
+- `api/resume.js` & `vercel.json`: Serverless handler that reads whatever resume file is placed inside the `resume/` directory and serves it as a download.
+- `styles.css`: Soothing cool-mist porcelain default light mode (`#F4F7FC`) with energetic electric-cobalt (`#2563EB`) and vibrant coral (`#EA580C`) highlights, `Instrument Serif`, `Onest`, and `DM Mono` typography, session-scoped dark mode (`#0B101B`), responsive layout, and clean print stylesheet.
+- `script.js`: Viewport-culled serene hero spline backdrop, 3-lens operational switcher, role focus ticker, live IST clock, sliding pill navigation, 3-milestone rotating chronometer dial & year odometer, FLIP skill filters, accordion, and clipboard copy controls.
+- `test_portfolio.js`: Headless Chrome CDP verification suite across desktop, tablet, and mobile viewports.
 
 ## Verification
 
