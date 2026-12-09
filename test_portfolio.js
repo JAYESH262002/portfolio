@@ -414,10 +414,14 @@ async function run() {
       return { state, res };
     };
 
+    const actualResumeFiles = fs.readdirSync(path.join(projectDir, 'resume')).filter(f => !f.startsWith('.'));
+    assert(actualResumeFiles.length > 0, 'No resume file found in resume/ folder');
+    const expectedResumeName = actualResumeFiles[0];
+
     const metaCall = mockRes();
     resumeApiHandler({ method: 'GET', query: { meta: '1' } }, metaCall.res);
     const metaJson = JSON.parse(metaCall.state.body);
-    assert(metaJson.found === true && metaJson.file === 'Jayesh-Singh-Resume.pdf', `api/resume meta failed: ${metaCall.state.body}`);
+    assert(metaJson.found === true && metaJson.file === expectedResumeName, `api/resume meta failed: ${metaCall.state.body}`);
 
     const dlCall = mockRes();
     resumeApiHandler({ method: 'GET', query: {} }, dlCall.res);
@@ -425,7 +429,7 @@ async function run() {
 
     const tmpDownloadDir = `/tmp/chrome-resume-dl-${Date.now()}`;
     fs.mkdirSync(tmpDownloadDir, { recursive: true });
-    const samplePdfBytes = fs.readFileSync(path.join(projectDir, 'resume', 'Jayesh-Singh-Resume.pdf'));
+    const samplePdfBytes = fs.readFileSync(path.join(projectDir, 'resume', expectedResumeName));
     const server = http.createServer((req, res) => {
       const urlPath = (req.url || '/').split('?')[0];
       if (urlPath === '/api/resume') {
