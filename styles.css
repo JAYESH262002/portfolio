@@ -71,6 +71,7 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
+  overflow-x: clip;
 }
 
 body {
@@ -334,29 +335,6 @@ a {
   vertical-align: baseline;
   transform-origin: center bottom;
   will-change: transform;
-}
-
-@keyframes pixarDotBounce {
-  0%,
-  100% {
-    transform: translateY(0) scaleX(1) scaleY(1);
-  }
-  12% {
-    transform: translateY(1px) scaleX(1.32) scaleY(0.64);
-  }
-  34% {
-    transform: translateY(-13px) scaleX(0.84) scaleY(1.24);
-  }
-  56% {
-    transform: translateY(1px) scaleX(1.22) scaleY(0.72);
-  }
-  74% {
-    transform: translateY(-5px) scaleX(0.95) scaleY(1.08);
-  }
-}
-
-.wordmark:hover .wm-dot {
-  animation: pixarDotBounce 0.62s var(--ease-out);
 }
 
 .nav {
@@ -1933,6 +1911,7 @@ section[id] {
   padding: 56px 0 32px;
   border-top: 1px solid var(--border);
   background: var(--bg);
+  overflow-x: clip;
 }
 
 .footer__cols {

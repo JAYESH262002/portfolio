@@ -258,20 +258,20 @@
     });
   }
 
-  function pixarSquash(el, peakPx = 15, delay = 0) {
+  function pixarSquash(el, peakPx = 15, delay = 0, duration = 960) {
     if (prefersReduced || !el || typeof el.animate !== 'function') return;
     el.animate(
       [
         { transform: 'translateY(0) scaleX(1) scaleY(1)' },
-        { offset: 0.14, transform: 'translateY(2px) scaleX(1.26) scaleY(0.66)' },
-        { offset: 0.36, transform: `translateY(${-peakPx}px) scaleX(0.86) scaleY(1.20)` },
-        { offset: 0.58, transform: 'translateY(2px) scaleX(1.20) scaleY(0.74)' },
-        { offset: 0.76, transform: `translateY(${-Math.round(peakPx * 0.36)}px) scaleX(0.95) scaleY(1.08)` },
-        { offset: 0.90, transform: 'translateY(1px) scaleX(1.05) scaleY(0.95)' },
+        { offset: 0.16, transform: 'translateY(2px) scaleX(1.24) scaleY(0.68)' },
+        { offset: 0.40, transform: `translateY(${-peakPx}px) scaleX(0.88) scaleY(1.18)` },
+        { offset: 0.64, transform: 'translateY(2px) scaleX(1.18) scaleY(0.76)' },
+        { offset: 0.80, transform: `translateY(${-Math.round(peakPx * 0.34)}px) scaleX(0.96) scaleY(1.07)` },
+        { offset: 0.92, transform: 'translateY(1px) scaleX(1.04) scaleY(0.96)' },
         { offset: 1, transform: 'translateY(0) scaleX(1) scaleY(1)' }
       ],
       {
-        duration: 620,
+        duration,
         delay,
         easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
       }
@@ -291,12 +291,12 @@
       if (prefersReduced || playing || typeof dot.animate !== 'function') return;
       playing = true;
 
-      // Sequentially squash-and-bounce each character in Jayesh Singh
+      // Gentle unhurried squash-and-bounce wave across Jayesh Singh
       chars.forEach((ch, idx) => {
-        pixarSquash(ch, idx === 6 || idx === chars.length - 1 ? 12 : 9, idx * 34);
+        pixarSquash(ch, idx === 6 || idx === chars.length - 1 ? 11 : 8, idx * 72, 920);
       });
 
-      // Luxo-style hopping red dot: leaps back onto 'h' & 'S', squashes them, then lands home
+      // Weighty Pixar-style Luxo red dot: slow high arcs onto 'h' & 'S', then settles home
       const dotRect = dot.getBoundingClientRect();
       const sChar = chars[6]; // 'S' in Singh
       const lastChar = chars[chars.length - 1]; // 'h' in Singh
@@ -304,26 +304,29 @@
       const dxS = sChar ? Math.round(sChar.getBoundingClientRect().left + sChar.offsetWidth * 0.4 - dotRect.left) : -46;
 
       if (Math.abs(dxS) > 10 && Math.abs(dxS) < 180) {
+        const totalDur = 2100;
         const anim = dot.animate(
           [
             { transform: 'translate(0, 0) scale(1, 1)' },
-            { offset: 0.10, transform: 'translate(0, 2px) scale(1.35, 0.62)' },
-            { offset: 0.24, transform: `translate(${Math.round(dxH * 0.5)}px, -20px) scale(0.88, 1.2)` },
-            { offset: 0.36, transform: `translate(${dxH}px, -11px) scale(1.26, 0.68)` },
-            { offset: 0.50, transform: `translate(${Math.round((dxH + dxS) * 0.5)}px, -24px) scale(0.86, 1.22)` },
-            { offset: 0.64, transform: `translate(${dxS}px, -11px) scale(1.28, 0.66)` },
-            { offset: 0.80, transform: `translate(${Math.round(dxS * 0.45)}px, -20px) scale(0.9, 1.15)` },
-            { offset: 0.92, transform: 'translate(0, 2px) scale(1.22, 0.75)' },
+            { offset: 0.10, transform: 'translate(0, 2px) scale(1.30, 0.66)' },
+            { offset: 0.22, transform: `translate(${Math.round(dxH * 0.5)}px, -21px) scale(0.89, 1.18)` },
+            { offset: 0.33, transform: `translate(${dxH}px, -11px) scale(1.24, 0.70)` },
+            { offset: 0.39, transform: `translate(${dxH}px, -11px) scale(1.16, 0.78)` },
+            { offset: 0.52, transform: `translate(${Math.round((dxH + dxS) * 0.5)}px, -25px) scale(0.88, 1.20)` },
+            { offset: 0.64, transform: `translate(${dxS}px, -11px) scale(1.26, 0.68)` },
+            { offset: 0.70, transform: `translate(${dxS}px, -11px) scale(1.16, 0.78)` },
+            { offset: 0.83, transform: `translate(${Math.round(dxS * 0.45)}px, -20px) scale(0.92, 1.14)` },
+            { offset: 0.93, transform: 'translate(0, 2px) scale(1.18, 0.78)' },
             { offset: 1, transform: 'translate(0, 0) scale(1, 1)' }
           ],
-          { duration: 920, easing: 'ease-in-out' }
+          { duration: totalDur, easing: 'ease-in-out' }
         );
-        if (lastChar) pixarSquash(lastChar, 10, 320);
-        if (sChar) pixarSquash(sChar, 11, 580);
+        if (lastChar) pixarSquash(lastChar, 10, Math.round(totalDur * 0.32), 860);
+        if (sChar) pixarSquash(sChar, 11, Math.round(totalDur * 0.63), 860);
         anim.onfinish = () => { playing = false; };
       } else {
-        pixarSquash(dot, 13, 80);
-        window.setTimeout(() => { playing = false; }, 680);
+        pixarSquash(dot, 13, 120, 1050);
+        window.setTimeout(() => { playing = false; }, 1200);
       }
     };
 
@@ -332,12 +335,12 @@
     link.addEventListener('click', triggerPixarNameBounce);
 
     if (!prefersReduced) {
-      window.setTimeout(triggerPixarNameBounce, 420);
+      window.setTimeout(triggerPixarNameBounce, 550);
       window.setInterval(() => {
         if (!document.hidden && window.scrollY < 160) {
           triggerPixarNameBounce();
         }
-      }, 5400);
+      }, 7600);
     }
   }
 
@@ -1598,52 +1601,77 @@
       const fkBall = footerKinetic.querySelector('.fk-ball');
       let fkBusy = false;
       let fkInView = false;
+      let fkBallAnim = null;
+
+      window.addEventListener('resize', () => {
+        if (fkBallAnim) {
+          fkBallAnim.cancel();
+          fkBallAnim = null;
+          fkBusy = false;
+        }
+      });
 
       // Individual letter hover squash-bounce (Pixar style under pointer)
       fkChars.forEach((ch) => {
-        ch.addEventListener('mouseenter', () => pixarSquash(ch, 24, 0));
+        ch.addEventListener('mouseenter', () => pixarSquash(ch, 24, 0, 960));
       });
 
       const playFooterPixarWave = () => {
         if (prefersReduced || fkBusy || !fkChars.length) return;
         fkBusy = true;
 
-        fkChars.forEach((ch, idx) => {
-          pixarSquash(ch, ch.classList.contains('fk-dot') ? 30 : 22, idx * 55);
-        });
+        const totalBallDur = 2600;
+        const hopIndices = [0, 3, 6, 8, 11]; // P -> D -> T -> O -> . (weighty unhurried arcs)
 
         if (fkBall && typeof fkBall.animate === 'function') {
           const hostRect = footerKinetic.getBoundingClientRect();
-          const targets = [0, 2, 4, 6, 8, 10, 11].map((idx) => {
+          const targets = hopIndices.map((idx) => {
             const el = fkChars[idx];
-            if (!el) return 0;
+            if (!el) return { x: 0, el };
             const r = el.getBoundingClientRect();
-            return Math.round(r.left - hostRect.left + r.width * 0.35);
+            return { x: Math.round(r.left - hostRect.left + r.width * 0.35), el };
           });
 
           const frames = [];
-          targets.forEach((tx, idx) => {
-            const stepFrac = idx / (targets.length - 1 || 1);
+          targets.forEach((item, idx) => {
+            const stepFrac = (idx / (targets.length - 1 || 1)) * 0.92;
             if (idx > 0) {
-              const prevX = targets[idx - 1];
+              const prevX = targets[idx - 1].x;
+              const prevFrac = ((idx - 1) / (targets.length - 1 || 1)) * 0.92;
               frames.push({
-                offset: Math.max(0.02, stepFrac - 0.08),
+                offset: prevFrac + (stepFrac - prevFrac) * 0.48,
                 opacity: 1,
-                transform: `translate(${Math.round((prevX + tx) * 0.5)}px, -38px) scale(0.86, 1.24)`
+                transform: `translate(${Math.round((prevX + item.x) * 0.5)}px, -44px) scale(0.86, 1.22)`
               });
             }
             frames.push({
-              offset: Math.min(0.98, stepFrac),
+              offset: stepFrac,
               opacity: 1,
-              transform: `translate(${tx}px, 10px) scale(1.32, 0.62)`
+              transform: `translate(${item.x}px, 10px) scale(1.30, 0.64)`
             });
+            // Brief weighty squash hold before launching next arc
+            if (idx < targets.length - 1) {
+              frames.push({
+                offset: Math.min(0.95, stepFrac + 0.04),
+                opacity: 1,
+                transform: `translate(${item.x}px, 10px) scale(1.18, 0.76)`
+              });
+            }
+            pixarSquash(item.el, item.el.classList.contains('fk-dot') ? 28 : 22, Math.round(stepFrac * totalBallDur), 980);
           });
-          frames.push({ offset: 1, opacity: 0, transform: `translate(${targets[targets.length - 1]}px, -24px) scale(1, 1)` });
+          const endX = targets[targets.length - 1].x;
+          frames.push({ offset: 1, opacity: 0, transform: `translate(${endX}px, -28px) scale(1, 1)` });
 
-          const ballAnim = fkBall.animate(frames, { duration: 1150, easing: 'ease-in-out' });
-          ballAnim.onfinish = () => { fkBusy = false; };
+          fkBallAnim = fkBall.animate(frames, { duration: totalBallDur, easing: 'ease-in-out' });
+          fkBallAnim.onfinish = () => {
+            fkBallAnim = null;
+            fkBusy = false;
+          };
         } else {
-          window.setTimeout(() => { fkBusy = false; }, 900);
+          fkChars.forEach((ch, idx) => {
+            pixarSquash(ch, ch.classList.contains('fk-dot') ? 26 : 18, idx * 110, 960);
+          });
+          window.setTimeout(() => { fkBusy = false; }, 2200);
         }
       };
 
@@ -1664,7 +1692,7 @@
           if (fkInView && !document.hidden) {
             playFooterPixarWave();
           }
-        }, 4800);
+        }, 7200);
       }
     }
   }
