@@ -214,7 +214,7 @@ async function run() {
         foundationPhotoSrc,
         heroCanvasOk,
         hsPhotoOk,
-        workWindowsOk: document.querySelectorAll('#workGrid .sc-win').length === 4,
+        workWindowsOk: document.querySelectorAll('#workGrid .sc-hud').length === 4,
         showcaseCount: document.querySelectorAll('#workGrid .showcase-card').length,
         proofVals,
         countFontMatches: !!countStyle && !!parentStyle && countStyle.fontSize === parentStyle.fontSize,
@@ -288,6 +288,9 @@ async function run() {
     const workPhotosOk = await cdp.eval(`Array.from(document.querySelectorAll('#workGrid .sc-bg-photo')).every(i => i.complete && i.naturalWidth >= 2000)`);
     assert(workPhotosOk, 'One or more #workGrid 2K photos failed to load');
     await cdp.captureScreenshot('v3_desktop_work_light.png');
+    await cdp.eval(`document.querySelector('#workGrid .case-card:nth-child(3)')?.scrollIntoView({ behavior: 'instant', block: 'center' })`);
+    await new Promise((r) => setTimeout(r, 120));
+    await cdp.captureScreenshot('v3_desktop_work_lower_light.png');
 
     const filterRes = await cdp.eval(`(() => {
       document.getElementById('workTab1').click();
@@ -548,7 +551,13 @@ async function run() {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await cdp.send('Page.reload', { ignoreCache: true });
-    await new Promise((r) => setTimeout(r, 400));
+    await cdp.eval(`(async () => {
+      const deadline = Date.now() + 5000;
+      while (!document.body?.classList?.contains('is-loaded') && Date.now() < deadline) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+      await new Promise(r => setTimeout(r, 120));
+    })()`);
     const rmCheck = await cdp.eval(`(() => ({
       firstCount: document.querySelector('.count-up')?.textContent,
       revealVisible: Array.from(document.querySelectorAll('.reveal-clip > span')).every(el => getComputedStyle(el).opacity === '1')

@@ -82,8 +82,8 @@
       url: 'CASE 03 // SAP · SQL · PANDAS',
       theme: 'steel',
       photo: 'assets/photos/analytics.jpg',
-      photoAlt: 'Close-up photograph of programming syntax on dark monitor',
-      photoCredit: 'Photo: Martin Vorel · Wikimedia Commons (CC BY-SA 4.0)',
+      photoAlt: 'Minimalist Apple MacBook Pro studio hardware silhouette on wooden desk',
+      photoCredit: 'Photo: Mark Solarski · Wikimedia Commons (CC0)',
       metrics: [
         { val: 'SAP B1', label: 'Production & Logistics' },
         { val: '13h 32m', label: 'Pandas Mastery Track' },
@@ -989,6 +989,9 @@
       });
     }
 
+    let labPhase = 0;
+    let labVisible = true;
+
     drawOpsLab = () => {
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -1008,35 +1011,78 @@
       const ch = rect.height;
       ctx.save();
       ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cw, ch);
 
-      ctx.fillStyle = '#131722';
+      // Subtle atmospheric backdrop veil preserving 2K Mumbai corridor below
+      const veil = ctx.createRadialGradient(cw * 0.5, ch * 0.5, 24, cw * 0.5, ch * 0.5, cw * 0.72);
+      veil.addColorStop(0, 'rgba(13, 18, 30, 0.52)');
+      veil.addColorStop(1, 'rgba(9, 12, 20, 0.84)');
+      ctx.fillStyle = veil;
       ctx.fillRect(0, 0, cw, ch);
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
-      ctx.lineWidth = 1;
-      for (let x = 24; x < cw; x += 36) {
+      // Concentric radar distance rings around active beat
+      const curBeat = LAB_BEATS[activeBeat];
+      const curX = curBeat.x * cw;
+      const curY = curBeat.y * ch;
+      [44, 88, 138].forEach((rad, ri) => {
         ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, ch);
+        ctx.arc(curX, curY, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(110, 231, 183, ${0.14 - ri * 0.035})`;
+        ctx.lineWidth = 1;
         ctx.stroke();
-      }
-      for (let y = 24; y < ch; y += 36) {
+      });
+
+      // Soft warm glow spotlight on selected territory beat
+      const spot = ctx.createRadialGradient(curX, curY, 4, curX, curY, 76);
+      spot.addColorStop(0, 'rgba(255, 107, 87, 0.28)');
+      spot.addColorStop(1, 'rgba(255, 107, 87, 0)');
+      ctx.fillStyle = spot;
+      ctx.beginPath();
+      ctx.arc(curX, curY, 76, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Smooth curved quadratic supply corridor between consecutive beats
+      const segs = [];
+      for (let i = 0; i < LAB_BEATS.length - 1; i++) {
+        const a = LAB_BEATS[i];
+        const b = LAB_BEATS[i + 1];
+        const ax = a.x * cw;
+        const ay = a.y * ch;
+        const bx = b.x * cw;
+        const by = b.y * ch;
+        const cx = (ax + bx) * 0.5;
+        const cy = (ay + by) * 0.5 + (i % 2 === 0 ? -24 : 24);
+        segs.push({ ax, ay, cx, cy, bx, by });
+
+        const pathGrad = ctx.createLinearGradient(ax, ay, bx, by);
+        pathGrad.addColorStop(0, 'rgba(16, 185, 129, 0.72)');
+        pathGrad.addColorStop(1, 'rgba(96, 165, 250, 0.72)');
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(cw, y);
+        ctx.moveTo(ax, ay);
+        ctx.quadraticCurveTo(cx, cy, bx, by);
+        ctx.strokeStyle = pathGrad;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
       }
 
-      ctx.beginPath();
-      LAB_BEATS.forEach((b, i) => {
-        const px = b.x * cw;
-        const py = b.y * ch;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+      // Continuous animated dispatch carrier pulse gliding across segments
+      if (!prefersReduced && segs.length) {
+        const raw = (labPhase * 0.42) % segs.length;
+        const segIdx = Math.floor(raw);
+        const u = raw - segIdx;
+        const inv = 1 - u;
+        const s = segs[segIdx];
+        const px = inv * inv * s.ax + 2 * inv * u * s.cx + u * u * s.bx;
+        const py = inv * inv * s.ay + 2 * inv * u * s.cy + u * u * s.by;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
 
       LAB_BEATS.forEach((b, i) => {
         const px = b.x * cw;
@@ -1044,25 +1090,46 @@
         const isCurrent = i === activeBeat;
 
         if (isCurrent) {
+          const halo = 18 + Math.sin(labPhase * 3) * 3;
           ctx.beginPath();
-          ctx.arc(px, py, 20, 0, Math.PI * 2);
+          ctx.arc(px, py, halo, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(255, 107, 87, 0.24)';
           ctx.fill();
         }
 
         ctx.beginPath();
-        ctx.arc(px, py, isCurrent ? 10 : 7, 0, Math.PI * 2);
+        ctx.arc(px, py, isCurrent ? 9.5 : 6.5, 0, Math.PI * 2);
         ctx.fillStyle = isCurrent ? '#ff6b57' : '#10b981';
         ctx.fill();
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = isCurrent ? '#ffffff' : '#cbd5e1';
         ctx.fillText(b.code, px, py - 15);
       });
+
+      // Frosted beat telemetry tag anchored cleanly near active beat
+      const tagText = `${curBeat.code} · ${curBeat.metric}`;
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      const padX = 10;
+      const boxW = Math.ceil(ctx.measureText(tagText).width) + padX * 2;
+      const boxH = 22;
+      const boxX = Math.max(10, Math.min(cw - boxW - 10, curX - boxW * 0.5));
+      const boxY = Math.min(ch - boxH - 10, Math.max(10, curY + 22));
+      ctx.fillStyle = 'rgba(11, 14, 22, 0.86)';
+      ctx.strokeStyle = 'rgba(255, 107, 87, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(boxX, boxY, boxW, boxH, 999);
+      else ctx.rect(boxX, boxY, boxW, boxH);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(tagText, boxX + boxW * 0.5, boxY + 14.5);
 
       ctx.restore();
     };
@@ -1119,6 +1186,24 @@
     if (slider) {
       slider.addEventListener('input', () => updateBloomLever(slider.value));
       updateBloomLever(slider.value);
+    }
+
+    if (canvas && 'IntersectionObserver' in window) {
+      const labObs = new IntersectionObserver((entries) => {
+        labVisible = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.05 });
+      labObs.observe(canvas);
+    }
+
+    if (!prefersReduced) {
+      const labTick = () => {
+        if (labVisible && !document.hidden && panelDispatch && !panelDispatch.hidden) {
+          labPhase += 0.025;
+          drawOpsLab();
+        }
+        window.requestAnimationFrame(labTick);
+      };
+      window.requestAnimationFrame(labTick);
     }
 
     window.addEventListener('resize', drawOpsLab);
