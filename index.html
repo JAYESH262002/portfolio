@@ -97,7 +97,7 @@
       <a class="wordmark" href="#overview" aria-label="Jayesh Singh Home">
         <img class="brand__mark" src="assets/mark.svg" alt="" width="24" height="24" />
         <span class="wordmark__text" id="wordmarkAnim">
-          <span class="wm-root">Jayesh</span><span class="wm-mid">&nbsp;Singh</span><span class="wm-dot" aria-hidden="true"></span>
+          <span class="wm-root"><span class="wm-ch">J</span><span class="wm-ch">a</span><span class="wm-ch">y</span><span class="wm-ch">e</span><span class="wm-ch">s</span><span class="wm-ch">h</span></span><span class="wm-mid">&nbsp;<span class="wm-ch">S</span><span class="wm-ch">i</span><span class="wm-ch">n</span><span class="wm-ch">g</span><span class="wm-ch">h</span></span><span class="wm-dot" aria-hidden="true"></span>
         </span>
       </a>
 
@@ -169,49 +169,40 @@
           </div>
         </div>
 
-        <!-- Single Unified Visual Story Card: How Jayesh Creates Value -->
-        <aside class="arc-card" aria-label="From code and data to field operations">
-          <div class="arc-card__head mono">
-            <span>HOW IT CONNECTS // OVERVIEW</span>
-            <span class="arc-live"><i class="avail-dot"></i> CODE → FIELD → OPS</span>
+        <!-- Bespoke Live Interactive Command Stage (replaces static stacked cards) -->
+        <aside class="hero-stage" aria-label="Interactive operations and product impact visualizer">
+          <div class="hs-topbar mono">
+            <span class="hs-live"><i class="avail-dot"></i> LIVE EXECUTION RADAR</span>
+            <span id="hsStageCode">STAGE 02 // MARKET IMPACT</span>
           </div>
 
-          <div class="arc-steps">
-            <div class="arc-step">
-              <span class="mono arc-step__num">01 · FOUNDATION</span>
-              <strong>Systems &amp; Data Analysis</strong>
-              <p>BTech CSE ('24) grounded in SQL querying, 13h 32m Python Pandas, SAP Business One, and EY AI Spreadsheets.</p>
-              <div class="arc-chips mono">
-                <span>BTech CSE '24</span>
-                <span>SAP B1</span>
-                <span>SQL · Pandas</span>
-              </div>
+          <div class="hs-viewport">
+            <canvas id="heroStageCanvas" width="520" height="290" aria-hidden="true"></canvas>
+
+            <div class="hs-float hs-float--top">
+              <strong class="mono">~300 Outlets</strong>
+              <span>6 Beats · ~50 / day</span>
             </div>
 
-            <div class="arc-arrow" aria-hidden="true">↓</div>
-
-            <div class="arc-step is-highlight">
-              <span class="mono arc-step__num">02 · PROVEN IN THE MARKET</span>
-              <strong>Field Operations &amp; Venture Execution</strong>
-              <p>Managed ~50 retail outlet visits daily across 6 beats at CavinKare (~300 stores) and led supplier negotiations for Bloom (~₹60,000 revenue).</p>
-              <div class="arc-chips mono">
-                <span>~300 Stores</span>
-                <span>~50/day</span>
-                <span>~₹60,000 Kit</span>
-              </div>
+            <div class="hs-float hs-float--bot">
+              <strong class="mono">~₹60,000</strong>
+              <span>Bloom · Lead Negotiator</span>
             </div>
+          </div>
 
-            <div class="arc-arrow" aria-hidden="true">↓</div>
-
-            <div class="arc-step">
-              <span class="mono arc-step__num">03 · NEXT IMPACT</span>
-              <strong>Product Management &amp; Operations Strategy</strong>
-              <p>Pursuing MBA Operations (LPU, '26–'28) to scale distribution cadence, vendor terms, and data-led product decisions.</p>
-              <div class="arc-chips mono">
-                <span>MBA Ops '28</span>
-                <span>Open to Relocate</span>
-              </div>
-            </div>
+          <div class="hs-timeline" role="group" aria-label="Select career milestone view">
+            <button class="hs-node" type="button" data-hs-mode="foundation" aria-pressed="false">
+              <span class="mono">2024</span>
+              <strong>BTech CSE</strong>
+            </button>
+            <button class="hs-node active" type="button" data-hs-mode="market" aria-pressed="true">
+              <span class="mono">2025–26</span>
+              <strong>Field + Bloom</strong>
+            </button>
+            <button class="hs-node" type="button" data-hs-mode="ops" aria-pressed="false">
+              <span class="mono">2026–28</span>
+              <strong>MBA Ops · LPU</strong>
+            </button>
           </div>
         </aside>
       </div>
@@ -283,168 +274,118 @@
           </div>
         </div>
 
-        <div class="portfolio-grid" id="workGrid" role="tabpanel" aria-labelledby="workTab0">
-          <!-- Case 01: CavinKare -->
-          <article class="case-card" data-case="cavinkare" data-domain="distribution">
-            <div class="case-visual case-visual--emerald">
-              <div class="case-top mono">
-                <span>01 · FIELD OPERATIONS</span>
-                <span>OCT 2025 – FEB 2026</span>
-              </div>
-
-              <!-- Instant At-a-Glance Visual Diagram -->
-              <div class="flow-diagram" aria-hidden="true">
-                <div class="fd-node fd-node--dark">
-                  <span class="mono">ORIGIN</span>
-                  <strong>Distributors</strong>
-                </div>
-                <span class="fd-link">→</span>
-                <div class="fd-stack">
-                  <div class="fd-pill is-hot"><span class="mono">6 BEATS</span><strong>~50 stores/day</strong></div>
-                  <div class="fd-pill"><span class="mono">MIX</span><strong>Kiranas + Supermarkets</strong></div>
-                </div>
-                <span class="fd-link">→</span>
-                <div class="fd-node fd-node--light">
-                  <strong>~300</strong>
-                  <span class="mono">OUTLETS</span>
-                </div>
-              </div>
-
-              <div class="case-callout">
-                <strong>CavinKare — Andheri–Bandra 6-Beat Territory</strong>
-                <p>Managed daily billing, outlet replenishment, new account onboarding, and competitor tracking across Mumbai retail stores.</p>
+        <div class="bento-work" id="workGrid" role="tabpanel" aria-labelledby="workTab0">
+          <!-- Case 01: CavinKare Live Territory Radar (Wide Spotlight) -->
+          <article class="case-card case-bento case-bento--wide case-bento--emerald" data-case="cavinkare" data-domain="distribution">
+            <div class="bento-art">
+              <canvas id="workCanvasCavin" width="640" height="320" aria-hidden="true"></canvas>
+              <div class="bento-overlay-stat">
+                <span class="mono">OCT 2025 – FEB 2026 · MUMBAI CORRIDOR</span>
+                <strong>~300</strong>
+                <em>Retail Outlets · ~50/day · 6 Beats</em>
               </div>
             </div>
-
-            <div class="case-foot">
-              <div class="case-kpis mono">
-                <span><strong>~300</strong> Stores</span>
-                <span><strong>~50/day</strong> Visits</span>
-                <span><strong>6</strong> Beats</span>
+            <div class="bento-meta">
+              <div class="bento-copy">
+                <span class="mono bento-tag">01 · FIELD OPERATIONS</span>
+                <h3>CavinKare Territory Scale</h3>
+                <p>Daily billing, supermarket replenishment &amp; new store onboarding across 6 Mumbai beats.</p>
               </div>
-              <button class="case-btn" type="button" data-open-case="cavinkare">Read Case →</button>
+              <button class="case-btn bento-cta" type="button" data-open-case="cavinkare">Explore ↗</button>
             </div>
           </article>
 
-          <!-- Case 02: Bloom -->
-          <article class="case-card" data-case="bloom" data-domain="venture">
-            <div class="case-visual case-visual--sage">
-              <div class="case-top case-top--light mono">
-                <span>02 · PRODUCT &amp; PROCUREMENT</span>
-                <span>VISION NXT 2026</span>
-              </div>
-
-              <div class="order-preview" aria-hidden="true">
-                <div class="op-col">
-                  <span class="mono op-label">CUSTOM BUNDLE</span>
-                  <div class="op-item"><strong>Notebooks</strong><span>Event Spec</span></div>
-                  <div class="op-item"><strong>Seed Pens</strong><span>Eco Branded</span></div>
-                </div>
-                <span class="op-arrow">→</span>
-                <div class="op-outcome">
-                  <span class="mono">LEAD NEGOTIATOR</span>
-                  <strong>~₹60,000</strong>
-                  <span>4-Member Team · Terms Locked</span>
-                </div>
-              </div>
-
-              <div class="case-callout case-callout--light">
-                <strong>Bloom — BrandSell Institutional Order</strong>
-                <p>Co-operated campus brand delivering customised conference merchandise under strict delivery timelines and supplier terms.</p>
-              </div>
-            </div>
-
-            <div class="case-foot">
-              <div class="case-kpis mono">
-                <span><strong>~₹60,000</strong> Sales</span>
-                <span><strong>4</strong> Team</span>
-                <span><strong>2</strong> SKUs</span>
-              </div>
-              <button class="case-btn" type="button" data-open-case="bloom">Read Case →</button>
-            </div>
-          </article>
-
-          <!-- Case 03: Analytics & Systems Stack -->
-          <article class="case-card" data-case="analytics" data-domain="systems">
-            <div class="case-visual case-visual--steel">
-              <div class="case-top case-top--light mono">
-                <span>03 · ANALYTICS &amp; ERP</span>
-                <span>VERIFIED CERTS</span>
-              </div>
-
-              <div class="stack-diagram" aria-hidden="true">
-                <div class="sd-row">
-                  <span class="mono sd-tag">ERP</span>
-                  <strong>SAP Business One</strong>
-                  <span class="mono sd-meta">Prod &amp; Logistics ’26</span>
-                </div>
-                <div class="sd-row is-hot">
-                  <span class="mono sd-tag">DATA</span>
-                  <strong>SQL + Python Pandas</strong>
-                  <span class="mono sd-meta">13h 32m · BTech CSE</span>
-                </div>
-                <div class="sd-row">
-                  <span class="mono sd-tag">BI + AI</span>
-                  <strong>Excel · EY AI · Power BI</strong>
-                  <span class="mono sd-meta">Certified Stack</span>
-                </div>
-              </div>
-
-              <div class="case-callout case-callout--light">
-                <strong>Operational Analytics &amp; ERP Workflow Stack</strong>
-                <p>Connecting structured database querying and Python dataframe analysis with supply chain ERP literacy and AI spreadsheets.</p>
+          <!-- Case 02: Bloom Floating Product Kit -->
+          <article class="case-card case-bento case-bento--sage" data-case="bloom" data-domain="venture">
+            <div class="bento-art bento-art--bloom">
+              <svg class="kit-artwork" viewBox="0 0 320 200" aria-hidden="true">
+                <defs>
+                  <linearGradient id="kitBook" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#111113" />
+                    <stop offset="100%" stop-color="#27272a" />
+                  </linearGradient>
+                  <linearGradient id="kitAccent" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ff6b57" />
+                    <stop offset="100%" stop-color="#e63b2e" />
+                  </linearGradient>
+                </defs>
+                <rect x="44" y="28" width="122" height="148" rx="12" fill="url(#kitBook)" />
+                <rect x="58" y="48" width="52" height="7" rx="3.5" fill="url(#kitAccent)" />
+                <rect x="58" y="64" width="76" height="5" rx="2.5" fill="rgba(255,255,255,0.28)" />
+                <rect x="58" y="76" width="60" height="5" rx="2.5" fill="rgba(255,255,255,0.18)" />
+                <rect x="202" y="34" width="18" height="122" rx="9" fill="#16a34a" />
+                <polygon points="202,152 220,152 211,176" fill="#d97706" />
+                <circle cx="256" cy="54" r="24" fill="rgba(22,163,74,0.15)" stroke="#16a34a" stroke-width="2" />
+                <text x="256" y="59" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0b3b2c">ECO</text>
+              </svg>
+              <div class="bento-floating-badge">
+                <strong class="mono">~₹60,000</strong>
+                <span>Vision NXT Lot</span>
               </div>
             </div>
-
-            <div class="case-foot">
-              <div class="case-kpis mono">
-                <span><strong>SAP B1</strong> Certified</span>
-                <span><strong>13h 32m</strong> Pandas</span>
-                <span><strong>2</strong> EY AI Certs</span>
+            <div class="bento-meta">
+              <div class="bento-copy">
+                <span class="mono bento-tag">02 · PRODUCT &amp; NEGOTIATION</span>
+                <h3>Bloom BrandSell Launch</h3>
+                <p>Lead Negotiator shipping customised diaries &amp; seed pens with a 4-member team.</p>
               </div>
-              <button class="case-btn" type="button" data-open-case="analytics">Read Case →</button>
+              <button class="case-btn bento-cta" type="button" data-open-case="bloom">Explore ↗</button>
             </div>
           </article>
 
-          <!-- Case 04: Engineering to MBA Ops Progression -->
-          <article class="case-card" data-case="lpu" data-domain="systems">
-            <div class="case-visual case-visual--dark">
-              <div class="case-top mono">
-                <span>04 · CAREER TRAJECTORY</span>
-                <span>2024 – 2028</span>
-              </div>
-
-              <div class="path-diagram" aria-hidden="true">
-                <div class="pd-step">
-                  <span class="mono">2024</span>
-                  <strong>BTech CSE</strong>
-                  <span>Engineering &amp; SQL</span>
-                </div>
-                <div class="pd-step is-red">
-                  <span class="mono">2025–26</span>
-                  <strong>Field + Brand</strong>
-                  <span>CavinKare &amp; Bloom</span>
-                </div>
-                <div class="pd-step is-white">
-                  <span class="mono">2026–28</span>
-                  <strong>MBA Operations</strong>
-                  <span>Lovely Professional Univ.</span>
-                </div>
-              </div>
-
-              <div class="case-callout">
-                <strong>BTech CSE ('24) → MBA Operations ('28)</strong>
-                <p>Built an intentional bridge from technical software foundations directly into quota-carrying retail and venture operations.</p>
+          <!-- Case 03: Live ERP & Data Telemetry Stream -->
+          <article class="case-card case-bento case-bento--slate" data-case="analytics" data-domain="systems">
+            <div class="bento-art">
+              <canvas id="workCanvasData" width="460" height="240" aria-hidden="true"></canvas>
+              <div class="bento-overlay-stat bento-overlay-stat--dark">
+                <span class="mono">SAP B1 · SQL · PYTHON · BI</span>
+                <strong>13h 32m</strong>
+                <em>Pandas Track + 2 EY AI Certs</em>
               </div>
             </div>
-
-            <div class="case-foot">
-              <div class="case-kpis mono">
-                <span><strong>'24</strong> CSE Grad</span>
-                <span><strong>Field</strong> Tested</span>
-                <span><strong>'28</strong> MBA Ops</span>
+            <div class="bento-meta">
+              <div class="bento-copy">
+                <span class="mono bento-tag">03 · SYSTEMS &amp; ANALYTICS</span>
+                <h3>ERP &amp; Decision Stack</h3>
+                <p>Bridging SAP Business One production logs, SQL joins &amp; AI spreadsheets.</p>
               </div>
-              <button class="case-btn" type="button" data-open-case="lpu">Read Case →</button>
+              <button class="case-btn bento-cta" type="button" data-open-case="analytics">Explore ↗</button>
+            </div>
+          </article>
+
+          <!-- Case 04: Illuminated Orbital Trajectory Ascent (Wide) -->
+          <article class="case-card case-bento case-bento--wide case-bento--obsidian" data-case="lpu" data-domain="systems">
+            <div class="bento-art bento-art--traj">
+              <svg class="traj-artwork" viewBox="0 0 640 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="trajStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#60a5fa" />
+                    <stop offset="52%" stop-color="#ff6b57" />
+                    <stop offset="100%" stop-color="#10b981" />
+                  </linearGradient>
+                </defs>
+                <path d="M55 168 C 190 165, 250 112, 330 108 S 480 42, 585 40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6" />
+                <path class="traj-line" d="M55 168 C 190 165, 250 112, 330 108 S 480 42, 585 40" fill="none" stroke="url(#trajStroke)" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="55" cy="168" r="8" fill="#60a5fa" />
+                <circle cx="330" cy="108" r="9" fill="#ff6b57" />
+                <circle cx="585" cy="40" r="10" fill="#10b981" />
+                <text x="55" y="196" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#cbd5e1">'24 BTech CSE</text>
+                <text x="330" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#fda4af">'25–26 Field + Bloom</text>
+                <text x="540" y="76" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">'28 MBA Ops</text>
+              </svg>
+              <div class="bento-overlay-stat bento-overlay-stat--compact">
+                <span class="mono">LOVELY PROFESSIONAL UNIV.</span>
+                <strong>'24 → '28</strong>
+                <em>Code to Operations Strategy</em>
+              </div>
+            </div>
+            <div class="bento-meta">
+              <div class="bento-copy">
+                <span class="mono bento-tag">04 · EDUCATION &amp; TRAJECTORY</span>
+                <h3>Techno-Commercial Operator</h3>
+                <p>Engineering computer science logic applied directly to field sales &amp; supply chain.</p>
+              </div>
+              <button class="case-btn bento-cta" type="button" data-open-case="lpu">Explore ↗</button>
             </div>
           </article>
         </div>
@@ -796,7 +737,8 @@
     </div>
 
     <div class="footer-kinetic" id="footerKinetic" aria-hidden="true">
-      <span>P</span><span>R</span><span>O</span><span>D</span><span>U</span><span>C</span><span>T</span><span class="fk-dot">·</span><span>O</span><span>P</span><span>S</span><span class="fk-dot">.</span>
+      <span class="fk-ball" aria-hidden="true"></span>
+      <span class="fk-ch">P</span><span class="fk-ch">R</span><span class="fk-ch">O</span><span class="fk-ch">D</span><span class="fk-ch">U</span><span class="fk-ch">C</span><span class="fk-ch">T</span><span class="fk-ch fk-dot">·</span><span class="fk-ch">O</span><span class="fk-ch">P</span><span class="fk-ch">S</span><span class="fk-ch fk-dot">.</span>
     </div>
   </footer>
 

@@ -178,11 +178,15 @@ async function run() {
       await new Promise(r => setTimeout(r, 850));
     })()`);
 
-    // 1. Structure, Hero, Career Arc & Count-Up Parity
+    // 1. Structure, Hero Interactive Stage, Pixar Letters & Count-Up Parity
     const heroCheck = await cdp.eval(`(() => {
       const wordmarkText = (document.getElementById('wordmarkAnim')?.textContent || '').replace(/\\s+/g, ' ').trim();
       const sections = Array.from(document.querySelectorAll('#main > section')).map(s => s.id).filter(Boolean);
-      const arcSteps = document.querySelectorAll('.arc-card .arc-step').length;
+      const heroStageNodes = document.querySelectorAll('.hero-stage .hs-node').length;
+      document.querySelector('.hs-node[data-hs-mode="foundation"]').click();
+      const foundationCode = document.getElementById('hsStageCode')?.textContent || '';
+      document.querySelector('.hs-node[data-hs-mode="market"]').click();
+      const heroCanvasOk = document.getElementById('heroStageCanvas')?.getBoundingClientRect().width > 100;
       const proofs = Array.from(document.querySelectorAll('.proof-stat'));
       const proofVals = proofs.map(p => p.querySelector('strong')?.textContent.replace(/\\s+/g, ' ').trim());
       const countEl = document.querySelector('.count-up');
@@ -196,10 +200,18 @@ async function run() {
         loaded: document.body.classList.contains('is-loaded'),
         noCursorHalo: !document.getElementById('cursorHalo'),
         wordmarkText,
+        wmChars: document.querySelectorAll('#wordmarkAnim .wm-ch').length,
         hasWmDot: !!document.querySelector('#wordmarkAnim .wm-dot'),
+        fkChars: document.querySelectorAll('#footerKinetic .fk-ch').length,
+        hasFkBall: !!document.querySelector('#footerKinetic .fk-ball'),
         navSliderReady: !!document.getElementById('navSlider')?.classList.contains('is-ready'),
         sections,
-        arcSteps,
+        heroStageNodes,
+        foundationCode,
+        heroCanvasOk,
+        workCanvasesOk: document.getElementById('workCanvasCavin')?.getBoundingClientRect().width > 100 &&
+                        document.getElementById('workCanvasData')?.getBoundingClientRect().width > 100,
+        bentoCount: document.querySelectorAll('#workGrid .case-bento').length,
         proofVals,
         countFontMatches: !!countStyle && !!parentStyle && countStyle.fontSize === parentStyle.fontSize,
         tabCount: tabs.length,
@@ -210,10 +222,12 @@ async function run() {
     console.log('Hero & ARIA check:', heroCheck);
     assert(heroCheck.loaded, 'Page not loaded');
     assert(heroCheck.noCursorHalo, 'Removed #cursorHalo reappeared');
-    assert(/Jayesh\s+Singh/.test(heroCheck.wordmarkText) && heroCheck.hasWmDot, `Wordmark unexpected: ${heroCheck.wordmarkText}`);
+    assert(/Jayesh\s+Singh/.test(heroCheck.wordmarkText) && heroCheck.hasWmDot && heroCheck.wmChars === 11, `Wordmark unexpected: ${heroCheck.wordmarkText}`);
+    assert(heroCheck.fkChars === 12 && heroCheck.hasFkBall, 'Footer Pixar letters/ball missing');
     assert(heroCheck.navSliderReady, 'Header navSlider not initialized');
     assert(heroCheck.sections.join(',') === 'overview,work,lab,skills,contact', `Sections order wrong: ${heroCheck.sections.join(',')}`);
-    assert(heroCheck.arcSteps === 3, `Expected 3 arc steps, got ${heroCheck.arcSteps}`);
+    assert(heroCheck.heroStageNodes === 3 && /STAGE 01/.test(heroCheck.foundationCode) && heroCheck.heroCanvasOk, `Hero stage invalid: ${JSON.stringify(heroCheck)}`);
+    assert(heroCheck.bentoCount === 4 && heroCheck.workCanvasesOk, 'Bento work cards or canvases missing');
     assert(/~300/.test(heroCheck.proofVals[0]) && /60,000/.test(heroCheck.proofVals[1]), `Proof stats mismatch: ${heroCheck.proofVals}`);
     assert(heroCheck.countFontMatches, 'Count-up fontSize mismatch with parent strong');
     assert(heroCheck.tabCount === 10 && heroCheck.panelCount === 4 && heroCheck.ariaValid, 'ARIA tablist/tabpanel wiring invalid');
@@ -374,6 +388,7 @@ async function run() {
         reelBg: getComputedStyle(document.querySelector('.reel-band')).backgroundColor,
         sbTop: ratio('.sb-top'),
         heroLead: ratio('.hero__lead'),
+        bentoCopyP: ratio('.bento-copy p'),
         faqP: ratio('.faq-item p'),
         pillarP: ratio('.pillar-card p'),
         ghostLink: ratio('.pill--ghost-link'),

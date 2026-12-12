@@ -258,20 +258,300 @@
     });
   }
 
+  function pixarSquash(el, peakPx = 15, delay = 0) {
+    if (prefersReduced || !el || typeof el.animate !== 'function') return;
+    el.animate(
+      [
+        { transform: 'translateY(0) scaleX(1) scaleY(1)' },
+        { offset: 0.14, transform: 'translateY(2px) scaleX(1.26) scaleY(0.66)' },
+        { offset: 0.36, transform: `translateY(${-peakPx}px) scaleX(0.86) scaleY(1.20)` },
+        { offset: 0.58, transform: 'translateY(2px) scaleX(1.20) scaleY(0.74)' },
+        { offset: 0.76, transform: `translateY(${-Math.round(peakPx * 0.36)}px) scaleX(0.95) scaleY(1.08)` },
+        { offset: 0.90, transform: 'translateY(1px) scaleX(1.05) scaleY(0.95)' },
+        { offset: 1, transform: 'translateY(0) scaleX(1) scaleY(1)' }
+      ],
+      {
+        duration: 620,
+        delay,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+      }
+    );
+  }
+
   function initWordmarkBounce() {
     const wm = document.getElementById('wordmarkAnim');
     if (!wm) return;
     const dot = wm.querySelector('.wm-dot');
-    if (!dot) return;
+    const chars = Array.from(wm.querySelectorAll('.wm-ch'));
+    if (!dot || !chars.length) return;
 
-    const triggerBounce = () => {
-      dot.classList.remove('is-bouncing');
-      void dot.offsetWidth;
-      dot.classList.add('is-bouncing');
+    let playing = false;
+
+    const triggerPixarNameBounce = () => {
+      if (prefersReduced || playing || typeof dot.animate !== 'function') return;
+      playing = true;
+
+      // Sequentially squash-and-bounce each character in Jayesh Singh
+      chars.forEach((ch, idx) => {
+        pixarSquash(ch, idx === 6 || idx === chars.length - 1 ? 12 : 9, idx * 34);
+      });
+
+      // Luxo-style hopping red dot: leaps back onto 'h' & 'S', squashes them, then lands home
+      const dotRect = dot.getBoundingClientRect();
+      const sChar = chars[6]; // 'S' in Singh
+      const lastChar = chars[chars.length - 1]; // 'h' in Singh
+      const dxH = lastChar ? Math.round(lastChar.getBoundingClientRect().left + lastChar.offsetWidth * 0.5 - dotRect.left) : -14;
+      const dxS = sChar ? Math.round(sChar.getBoundingClientRect().left + sChar.offsetWidth * 0.4 - dotRect.left) : -46;
+
+      if (Math.abs(dxS) > 10 && Math.abs(dxS) < 180) {
+        const anim = dot.animate(
+          [
+            { transform: 'translate(0, 0) scale(1, 1)' },
+            { offset: 0.10, transform: 'translate(0, 2px) scale(1.35, 0.62)' },
+            { offset: 0.24, transform: `translate(${Math.round(dxH * 0.5)}px, -20px) scale(0.88, 1.2)` },
+            { offset: 0.36, transform: `translate(${dxH}px, -11px) scale(1.26, 0.68)` },
+            { offset: 0.50, transform: `translate(${Math.round((dxH + dxS) * 0.5)}px, -24px) scale(0.86, 1.22)` },
+            { offset: 0.64, transform: `translate(${dxS}px, -11px) scale(1.28, 0.66)` },
+            { offset: 0.80, transform: `translate(${Math.round(dxS * 0.45)}px, -20px) scale(0.9, 1.15)` },
+            { offset: 0.92, transform: 'translate(0, 2px) scale(1.22, 0.75)' },
+            { offset: 1, transform: 'translate(0, 0) scale(1, 1)' }
+          ],
+          { duration: 920, easing: 'ease-in-out' }
+        );
+        if (lastChar) pixarSquash(lastChar, 10, 320);
+        if (sChar) pixarSquash(sChar, 11, 580);
+        anim.onfinish = () => { playing = false; };
+      } else {
+        pixarSquash(dot, 13, 80);
+        window.setTimeout(() => { playing = false; }, 680);
+      }
     };
 
-    wm.addEventListener('mouseenter', triggerBounce);
-    wm.addEventListener('click', triggerBounce);
+    const link = wm.closest('.wordmark') || wm;
+    link.addEventListener('mouseenter', triggerPixarNameBounce);
+    link.addEventListener('click', triggerPixarNameBounce);
+
+    if (!prefersReduced) {
+      window.setTimeout(triggerPixarNameBounce, 420);
+      window.setInterval(() => {
+        if (!document.hidden && window.scrollY < 160) {
+          triggerPixarNameBounce();
+        }
+      }, 5400);
+    }
+  }
+
+  let drawHeroStage = () => {};
+
+  function initHeroStage() {
+    const canvas = document.getElementById('heroStageCanvas');
+    const stageCode = document.getElementById('hsStageCode');
+    const nodes = Array.from(document.querySelectorAll('.hs-node[data-hs-mode]'));
+    const stageCard = document.querySelector('.hero-stage');
+    if (!canvas || !nodes.length) return;
+
+    const STAGE_LABELS = {
+      foundation: 'STAGE 01 // CSE + SAP B1 + PANDAS',
+      market: 'STAGE 02 // MARKET IMPACT',
+      ops: 'STAGE 03 // MBA OPS STRATEGY'
+    };
+
+    const order = ['foundation', 'market', 'ops'];
+    let mode = 'market';
+    let t = 0;
+    let hovering = false;
+    let visible = true;
+
+    const ctx = canvas.getContext('2d');
+
+    drawHeroStage = () => {
+      if (!ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      const cw = rect.width;
+      const ch = rect.height;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      ctx.fillStyle = '#0c0e14';
+      ctx.fillRect(0, 0, cw, ch);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < cw; x += 32) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, ch);
+        ctx.stroke();
+      }
+      for (let y = 20; y < ch; y += 32) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+        ctx.stroke();
+      }
+
+      if (mode === 'foundation') {
+        const pts = [
+          { x: cw * 0.2, y: ch * 0.56, lbl: 'CSE 24', c: '#60a5fa' },
+          { x: cw * 0.42, y: ch * 0.34, lbl: 'SAP B1', c: '#34d399' },
+          { x: cw * 0.62, y: ch * 0.62, lbl: 'SQL', c: '#fbbf24' },
+          { x: cw * 0.82, y: ch * 0.38, lbl: 'PANDAS', c: '#ff6b57' }
+        ];
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.strokeStyle = 'rgba(96, 165, 250, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        pts.forEach((p, i) => {
+          const pulse = 1 + 0.18 * Math.sin(t * 2 + i);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 13 * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = p.c;
+          ctx.fill();
+          ctx.font = '600 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillText(p.lbl, p.x, p.y + 22);
+        });
+      } else if (mode === 'market') {
+        const hub = { x: cw * 0.22, y: ch * 0.52 };
+        const beats = [
+          { x: cw * 0.52, y: ch * 0.28 },
+          { x: cw * 0.72, y: ch * 0.22 },
+          { x: cw * 0.60, y: ch * 0.50 },
+          { x: cw * 0.82, y: ch * 0.44 },
+          { x: cw * 0.54, y: ch * 0.72 },
+          { x: cw * 0.78, y: ch * 0.68 }
+        ];
+
+        const rad = 26 + ((t * 18) % 44);
+        ctx.beginPath();
+        ctx.arc(hub.x, hub.y, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(16, 185, 129, ${Math.max(0, 0.5 - rad / 140)})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        beats.forEach((b, i) => {
+          ctx.beginPath();
+          ctx.moveTo(hub.x, hub.y);
+          ctx.quadraticCurveTo((hub.x + b.x) * 0.5, (hub.y + b.y) * 0.5 - 18, b.x, b.y);
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(16, 185, 129, 0.5)' : 'rgba(255, 107, 87, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          const prog = (t * 0.45 + i * 0.16) % 1;
+          const inv = 1 - prog;
+          const qx = inv * inv * hub.x + 2 * inv * prog * ((hub.x + b.x) * 0.5) + prog * prog * b.x;
+          const qy = inv * inv * hub.y + 2 * inv * prog * ((hub.y + b.y) * 0.5 - 18) + prog * prog * b.y;
+          ctx.beginPath();
+          ctx.arc(qx, qy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#ff6b57';
+          ctx.fill();
+        });
+
+        ctx.beginPath();
+        ctx.arc(hub.x, hub.y, 9, 0, Math.PI * 2);
+        ctx.fillStyle = '#10b981';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        for (let x = cw * 0.12; x <= cw * 0.88; x += 6) {
+          const norm = (x - cw * 0.12) / (cw * 0.76);
+          const y = ch * 0.74 - Math.pow(norm, 1.55) * (ch * 0.44) + Math.sin(norm * 6 + t * 2) * 5;
+          if (x === cw * 0.12) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#ff6b57';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        const cometNorm = (t * 0.35) % 1;
+        const cx = cw * 0.12 + cometNorm * (cw * 0.76);
+        const cy = ch * 0.74 - Math.pow(cometNorm, 1.55) * (ch * 0.44) + Math.sin(cometNorm * 6 + t * 2) * 5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 107, 87, 0.28)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+      }
+
+      ctx.restore();
+    };
+
+    function setMode(nextMode) {
+      mode = STAGE_LABELS[nextMode] ? nextMode : 'market';
+      if (stageCode) stageCode.textContent = STAGE_LABELS[mode];
+      nodes.forEach((btn) => {
+        const on = btn.dataset.hsMode === mode;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      drawHeroStage();
+    }
+
+    nodes.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setMode(btn.dataset.hsMode || 'market');
+      });
+    });
+
+    if (stageCard) {
+      stageCard.addEventListener('mouseenter', () => { hovering = true; });
+      stageCard.addEventListener('mouseleave', () => { hovering = false; });
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.05 });
+      obs.observe(canvas);
+    }
+
+    window.addEventListener('resize', drawHeroStage);
+    setMode('market');
+
+    if (!prefersReduced) {
+      const tick = () => {
+        if (visible && !document.hidden) {
+          t += 0.024;
+          drawHeroStage();
+        }
+        window.requestAnimationFrame(tick);
+      };
+      window.requestAnimationFrame(tick);
+
+      window.setInterval(() => {
+        if (!hovering && visible && !document.hidden) {
+          const next = order[(order.indexOf(mode) + 1) % order.length];
+          setMode(next);
+        }
+      }, 3600);
+    }
   }
 
   let drawReelFrame = () => {};
@@ -464,10 +744,143 @@
     }
   }
 
+  let drawWorkCanvases = () => {};
+
   function initWorkGrid(openCaseFn) {
     const tablist = document.querySelector('#work .filter-chips[role="tablist"]');
     const tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
     const cards = Array.from(document.querySelectorAll('#workGrid .case-card'));
+    const cavinCanvas = document.getElementById('workCanvasCavin');
+    const dataCanvas = document.getElementById('workCanvasData');
+    let phase = 0;
+    let workVisible = true;
+
+    drawWorkCanvases = () => {
+      if (cavinCanvas) {
+        const ctx = cavinCanvas.getContext('2d');
+        const rect = cavinCanvas.getBoundingClientRect();
+        if (ctx && rect.width && rect.height) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.round(rect.width * dpr);
+          const h = Math.round(rect.height * dpr);
+          if (cavinCanvas.width !== w || cavinCanvas.height !== h) {
+            cavinCanvas.width = w;
+            cavinCanvas.height = h;
+          }
+          const cw = rect.width;
+          const ch = rect.height;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, cw, ch);
+
+          // Concentric radar rings over dark emerald field
+          const hx = cw * 0.72;
+          const hy = ch * 0.42;
+          for (let r = 28; r <= 120; r += 30) {
+            ctx.beginPath();
+            ctx.arc(hx, hy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          const beatPts = [
+            { x: cw * 0.46, y: ch * 0.24 },
+            { x: cw * 0.60, y: ch * 0.18 },
+            { x: cw * 0.84, y: ch * 0.26 },
+            { x: cw * 0.88, y: ch * 0.54 },
+            { x: cw * 0.62, y: ch * 0.58 },
+            { x: cw * 0.48, y: ch * 0.48 }
+          ];
+          beatPts.forEach((pt, i) => {
+            ctx.beginPath();
+            ctx.moveTo(hx, hy);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            const t = (phase * 0.5 + i * 0.17) % 1;
+            ctx.beginPath();
+            ctx.arc(hx + (pt.x - hx) * t, hy + (pt.y - hy) * t, 3, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#ff6b57';
+            ctx.fill();
+          });
+
+          ctx.beginPath();
+          ctx.arc(hx, hy, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      if (dataCanvas) {
+        const ctx = dataCanvas.getContext('2d');
+        const rect = dataCanvas.getBoundingClientRect();
+        if (ctx && rect.width && rect.height) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.round(rect.width * dpr);
+          const h = Math.round(rect.height * dpr);
+          if (dataCanvas.width !== w || dataCanvas.height !== h) {
+            dataCanvas.width = w;
+            dataCanvas.height = h;
+          }
+          const cw = rect.width;
+          const ch = rect.height;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, cw, ch);
+
+          // Live animated telemetry bars + rising spline
+          const cols = 10;
+          const bw = cw / (cols * 1.9);
+          for (let i = 0; i < cols; i++) {
+            const x = cw * 0.08 + i * ((cw * 0.84) / cols);
+            const barH = 26 + Math.abs(Math.sin(phase * 1.4 + i * 0.55)) * (ch * 0.42);
+            ctx.fillStyle = i >= 7 ? 'rgba(255, 107, 87, 0.5)' : 'rgba(96, 165, 250, 0.32)';
+            ctx.fillRect(x, ch * 0.58 - barH, bw, barH);
+          }
+
+          ctx.beginPath();
+          for (let x = cw * 0.08; x <= cw * 0.92; x += 8) {
+            const norm = (x - cw * 0.08) / (cw * 0.84);
+            const y = ch * 0.46 - norm * (ch * 0.25) + Math.sin(norm * 8 + phase * 1.6) * 8;
+            if (x === cw * 0.08) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = '#60a5fa';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+
+    if ('IntersectionObserver' in window && cavinCanvas) {
+      const obs = new IntersectionObserver((entries) => {
+        workVisible = entries.some((e) => e.isIntersecting);
+      }, { threshold: 0.05 });
+      obs.observe(document.getElementById('work') || cavinCanvas);
+    }
+
+    window.addEventListener('resize', drawWorkCanvases);
+    drawWorkCanvases();
+    if (!prefersReduced) {
+      const tickWork = () => {
+        if (workVisible && !document.hidden) {
+          phase += 0.025;
+          drawWorkCanvases();
+        }
+        window.requestAnimationFrame(tickWork);
+      };
+      window.requestAnimationFrame(tickWork);
+    }
 
     function applyFilter(filterKey, activeTab) {
       tabs.forEach((t) => {
@@ -484,6 +897,7 @@
         const domains = (card.dataset.domain || '').split(/\s+/);
         card.hidden = !(filterKey === 'all' || domains.includes(filterKey));
       });
+      window.requestAnimationFrame(drawWorkCanvases);
     }
 
     tabs.forEach((tab) => {
@@ -995,6 +1409,8 @@
       }
       drawOpsLab();
       drawReelFrame();
+      drawHeroStage();
+      drawWorkCanvases();
     }
 
     let savedDark = false;
@@ -1158,17 +1574,86 @@
       countEls.forEach(animateCount);
     }
 
-    if (footerKinetic && 'IntersectionObserver' in window) {
-      const fkObs = new IntersectionObserver((entries) => {
-        footerKinetic.classList.toggle('is-lit', Boolean(entries[0]?.isIntersecting));
-      }, { threshold: 0.4 });
-      fkObs.observe(footerKinetic);
+    if (footerKinetic) {
+      const fkChars = Array.from(footerKinetic.querySelectorAll('.fk-ch'));
+      const fkBall = footerKinetic.querySelector('.fk-ball');
+      let fkBusy = false;
+      let fkInView = false;
+
+      // Individual letter hover squash-bounce (Pixar style under pointer)
+      fkChars.forEach((ch) => {
+        ch.addEventListener('mouseenter', () => pixarSquash(ch, 24, 0));
+      });
+
+      const playFooterPixarWave = () => {
+        if (prefersReduced || fkBusy || !fkChars.length) return;
+        fkBusy = true;
+
+        fkChars.forEach((ch, idx) => {
+          pixarSquash(ch, ch.classList.contains('fk-dot') ? 30 : 22, idx * 55);
+        });
+
+        if (fkBall && typeof fkBall.animate === 'function') {
+          const hostRect = footerKinetic.getBoundingClientRect();
+          const targets = [0, 2, 4, 6, 8, 10, 11].map((idx) => {
+            const el = fkChars[idx];
+            if (!el) return 0;
+            const r = el.getBoundingClientRect();
+            return Math.round(r.left - hostRect.left + r.width * 0.35);
+          });
+
+          const frames = [];
+          targets.forEach((tx, idx) => {
+            const stepFrac = idx / (targets.length - 1 || 1);
+            if (idx > 0) {
+              const prevX = targets[idx - 1];
+              frames.push({
+                offset: Math.max(0.02, stepFrac - 0.08),
+                opacity: 1,
+                transform: `translate(${Math.round((prevX + tx) * 0.5)}px, -38px) scale(0.86, 1.24)`
+              });
+            }
+            frames.push({
+              offset: Math.min(0.98, stepFrac),
+              opacity: 1,
+              transform: `translate(${tx}px, 10px) scale(1.32, 0.62)`
+            });
+          });
+          frames.push({ offset: 1, opacity: 0, transform: `translate(${targets[targets.length - 1]}px, -24px) scale(1, 1)` });
+
+          const ballAnim = fkBall.animate(frames, { duration: 1150, easing: 'ease-in-out' });
+          ballAnim.onfinish = () => { fkBusy = false; };
+        } else {
+          window.setTimeout(() => { fkBusy = false; }, 900);
+        }
+      };
+
+      footerKinetic.addEventListener('click', playFooterPixarWave);
+
+      if ('IntersectionObserver' in window) {
+        const fkObs = new IntersectionObserver((entries) => {
+          const hit = Boolean(entries[0]?.isIntersecting);
+          fkInView = hit;
+          footerKinetic.classList.toggle('is-lit', hit);
+          if (hit) playFooterPixarWave();
+        }, { threshold: 0.35 });
+        fkObs.observe(footerKinetic);
+      }
+
+      if (!prefersReduced) {
+        window.setInterval(() => {
+          if (fkInView && !document.hidden) {
+            playFooterPixarWave();
+          }
+        }, 4800);
+      }
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('is-loaded');
     initWordmarkBounce();
+    initHeroStage();
     initReelBand();
     const { openCase } = initModals();
     initWorkGrid(openCase);
