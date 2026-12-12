@@ -343,15 +343,17 @@
       let opacity = 1;
 
       if (cursor <= h.airMs) {
-        const u = Math.max(0, Math.min(1, cursor / h.airMs));
+        const tNorm = Math.max(0, Math.min(1, cursor / h.airMs));
+        // Gentle mid-air hang at the peak before a calm parabolic descent
+        const u = Math.max(0, Math.min(1, tNorm + 0.065 * Math.sin(tNorm * Math.PI * 2)));
         x = h.x0 + (h.x1 - h.x0) * u;
         y = h.y0 + (h.y1 - h.y0) * u - 4 * h.peak * u * (1 - u);
         // Gentle vertical velocity stretch, subtle soft cushion near bottom
         const vel = Math.abs(1 - 2 * u);
         sy = 0.94 + vel * 0.16;
         sx = 1 / Math.sqrt(sy);
-        if (h.fadeOut && u > 0.72) {
-          opacity = Math.max(0, 1 - (u - 0.72) / 0.28);
+        if (h.fadeOut && tNorm > 0.72) {
+          opacity = Math.max(0, 1 - (tNorm - 0.72) / 0.28);
         }
       } else {
         // Brief cushioned pause on impact
@@ -428,21 +430,21 @@
             y0: prev.y,
             x1: cur.x,
             y1: cur.y,
-            peak: i === 0 ? 22 : isGap ? 13 : 10,
-            airMs: i === 0 ? 420 : isGap ? 195 : 155,
-            pauseMs: i === 0 ? 55 : 42,
+            peak: i === 0 ? 24 : isGap ? 14 : 11,
+            airMs: i === 0 ? 600 : isGap ? 280 : 220,
+            pauseMs: i === 0 ? 80 : 60,
             el: cur.el
           });
         }
         const tail = points[points.length - 1];
-        hops.push({ x0: tail.x, y0: tail.y, x1: 0, y1: 0, peak: 11, airMs: 175, pauseMs: 55, el: dot });
-        hops.push({ x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 200, pauseMs: 30 });
+        hops.push({ x0: tail.x, y0: tail.y, x1: 0, y1: 0, peak: 12, airMs: 250, pauseMs: 80, el: dot });
+        hops.push({ x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 285, pauseMs: 45 });
 
         cancelHop = runParabolicHops(
           dot,
           hops,
           (idx, hop) => {
-            if (idx < points.length && hop.el) springCushion(hop.el, 3, 0, 480);
+            if (idx < points.length && hop.el) springCushion(hop.el, 3, 0, 600);
           },
           () => {
             cancelHop = null;
@@ -453,8 +455,8 @@
         cancelHop = runParabolicHops(
           dot,
           [
-            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 12, airMs: 520, pauseMs: 85 },
-            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 300, pauseMs: 40 }
+            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 12, airMs: 740, pauseMs: 115 },
+            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 430, pauseMs: 55 }
           ],
           null,
           () => {
@@ -1748,9 +1750,9 @@
             y0: prev.y,
             x1: cur.x,
             y1: cur.y,
-            peak: i === 0 ? 18 : 28,
-            airMs: i === 0 ? 340 : 260,
-            pauseMs: isLast ? 115 : 52,
+            peak: i === 0 ? 20 : 30,
+            airMs: i === 0 ? 485 : 370,
+            pauseMs: isLast ? 165 : 75,
             el: cur.el
           });
         }
@@ -1761,8 +1763,8 @@
           y0: lastPt.y,
           x1: lastPt.x + 22,
           y1: lastPt.y - 12,
-          peak: 16,
-          airMs: 380,
+          peak: 18,
+          airMs: 540,
           pauseMs: 0,
           fadeOut: true
         });
@@ -1771,7 +1773,7 @@
           fkBall,
           hops,
           (idx, hop) => {
-            if (hop.el) springCushion(hop.el, 7, 0, 620);
+            if (hop.el) springCushion(hop.el, 7, 0, 740);
           },
           () => {
             cancelFooterHop = null;
