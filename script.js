@@ -303,10 +303,20 @@
     const totalMs = hops.reduce((acc, h) => acc + h.airMs + (h.pauseMs || 0), 0);
     const startTime = performance.now();
 
+    const triggerLanding = (idx) => {
+      if (firedLandings.has(idx)) return;
+      firedLandings.add(idx);
+      const hop = hops[idx];
+      if (hop && !hop.fadeOut && onLand) onLand(idx, hop);
+    };
+
     const step = (now) => {
       if (cancelled) return;
       const elapsed = now - startTime;
       if (elapsed >= totalMs) {
+        for (let k = 0; k < hops.length; k++) {
+          triggerLanding(k);
+        }
         orbEl.style.opacity = '';
         orbEl.style.transform = '';
         if (onDone) onDone();
@@ -318,6 +328,11 @@
       while (hopIdx < hops.length - 1 && cursor > hops[hopIdx].airMs + (hops[hopIdx].pauseMs || 0)) {
         cursor -= hops[hopIdx].airMs + (hops[hopIdx].pauseMs || 0);
         hopIdx++;
+      }
+
+      // Guarantee every prior hop fires its impact cushion even if a short pauseMs elapsed between frames
+      for (let k = 0; k < hopIdx; k++) {
+        triggerLanding(k);
       }
 
       const h = hops[hopIdx];
@@ -340,10 +355,7 @@
         }
       } else {
         // Brief cushioned pause on impact
-        if (!firedLandings.has(hopIdx)) {
-          firedLandings.add(hopIdx);
-          if (onLand) onLand(hopIdx, h);
-        }
+        triggerLanding(hopIdx);
         const p = Math.min(1, (cursor - h.airMs) / (h.pauseMs || 1));
         const squash = Math.sin(p * Math.PI);
         x = h.x1;
@@ -389,23 +401,48 @@
       playing = true;
 
       const dotRect = dot.getBoundingClientRect();
-      const sChar = chars[6];
-      const lastChar = chars[chars.length - 1];
-      const dxH = lastChar ? Math.round(lastChar.getBoundingClientRect().left + lastChar.offsetWidth * 0.45 - dotRect.left) : -14;
-      const dxS = sChar ? Math.round(sChar.getBoundingClientRect().left + sChar.offsetWidth * 0.42 - dotRect.left) : -44;
+      const visibleChars = chars.filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      const points = visibleChars.map((el) => {
+        const r = el.getBoundingClientRect();
+        const ch = (el.textContent || '').trim();
+        const tall = /[A-Zbdfhklt]/.test(ch);
+        return {
+          x: Math.round(r.left + r.width * 0.5 - dotRect.width * 0.5 - dotRect.left),
+          y: tall ? -10 : -7,
+          el
+        };
+      });
 
-      if (Math.abs(dxS) > 10 && Math.abs(dxS) < 180) {
-        const hops = [
-          { x0: 0, y0: 0, x1: dxH, y1: -10, peak: 14, airMs: 420, pauseMs: 80, el: lastChar },
-          { x0: dxH, y0: -10, x1: dxS, y1: -10, peak: 16, airMs: 460, pauseMs: 85, el: sChar },
-          { x0: dxS, y0: -10, x1: 0, y1: 0, peak: 18, airMs: 520, pauseMs: 90, el: dot },
-          { x0: 0, y0: 0, x1: 0, y1: 0, peak: 6, airMs: 260, pauseMs: 40 }
-        ];
+      if (points.length >= 2 && Math.abs(points[0].x) > 10 && Math.abs(points[0].x) < 240) {
+        const hops = [];
+        for (let i = 0; i < points.length; i++) {
+          const prev = i === 0 ? { x: 0, y: 0 } : points[i - 1];
+          const cur = points[i];
+          const span = Math.abs(cur.x - prev.x);
+          const isGap = span > 16;
+          hops.push({
+            x0: prev.x,
+            y0: prev.y,
+            x1: cur.x,
+            y1: cur.y,
+            peak: i === 0 ? 22 : isGap ? 13 : 10,
+            airMs: i === 0 ? 310 : isGap ? 140 : 112,
+            pauseMs: i === 0 ? 40 : 28,
+            el: cur.el
+          });
+        }
+        const tail = points[points.length - 1];
+        hops.push({ x0: tail.x, y0: tail.y, x1: 0, y1: 0, peak: 11, airMs: 125, pauseMs: 42, el: dot });
+        hops.push({ x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 150, pauseMs: 20 });
+
         cancelHop = runParabolicHops(
           dot,
           hops,
           (idx, hop) => {
-            if (idx < 2 && hop.el) springCushion(hop.el, 3, 0, 520);
+            if (idx < points.length && hop.el) springCushion(hop.el, 3, 0, 480);
           },
           () => {
             cancelHop = null;
@@ -1600,20 +1637,25 @@
         fkBusy = true;
 
         const hostRect = footerKinetic.getBoundingClientRect();
-        const hopIndices = [0, 3, 6, 8, 11];
-        const pts = hopIndices.map((idx) => {
-          const el = fkChars[idx];
+        const pts = fkChars.map((el) => {
           const r = el.getBoundingClientRect();
+          const ch = (el.textContent || '').trim();
+          let yOffset = -10;
+          if (ch === '·') {
+            yOffset = Math.round(r.height * 0.30) - 10;
+          } else if (ch === '.') {
+            yOffset = Math.round(r.height * 0.62) - 10;
+          }
           return {
             x: Math.round(r.left - hostRect.left + r.width * 0.5 - 7),
-            y: Math.round(r.top - hostRect.top - (el.classList.contains('fk-dot') ? 4 : 11)),
+            y: Math.round(r.top - hostRect.top + yOffset),
             el
           };
         });
 
         const hops = [];
         for (let i = 0; i < pts.length; i++) {
-          const prev = i === 0 ? { x: pts[0].x - 36, y: -24 } : pts[i - 1];
+          const prev = i === 0 ? { x: pts[0].x - 32, y: -22 } : pts[i - 1];
           const cur = pts[i];
           const isLast = i === pts.length - 1;
           hops.push({
@@ -1621,9 +1663,9 @@
             y0: prev.y,
             x1: cur.x,
             y1: cur.y,
-            peak: i === 0 ? 18 : 34,
-            airMs: i === 0 ? 360 : 520,
-            pauseMs: isLast ? 110 : 75,
+            peak: i === 0 ? 18 : 28,
+            airMs: i === 0 ? 240 : 185,
+            pauseMs: isLast ? 90 : 34,
             el: cur.el
           });
         }
@@ -1632,10 +1674,10 @@
         hops.push({
           x0: lastPt.x,
           y0: lastPt.y,
-          x1: lastPt.x + 20,
+          x1: lastPt.x + 22,
           y1: lastPt.y - 12,
-          peak: 18,
-          airMs: 360,
+          peak: 16,
+          airMs: 280,
           pauseMs: 0,
           fadeOut: true
         });

@@ -375,8 +375,45 @@ async function run() {
     await new Promise((r) => setTimeout(r, 200));
     await cdp.captureScreenshot('v3_desktop_contact_cta.png');
     await cdp.eval(`window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })`);
-    await new Promise((r) => setTimeout(r, 250));
+    const footerHopRes = await cdp.eval(`new Promise((resolve) => {
+      const chars = Array.from(document.querySelectorAll('#footerKinetic .fk-ch'));
+      const seen = new Set();
+      const t0 = Date.now();
+      document.getElementById('footerKinetic')?.click();
+      const iv = setInterval(() => {
+        chars.forEach((el, idx) => {
+          if (el.getAnimations && el.getAnimations().length > 0) seen.add(idx);
+        });
+        if (seen.size === chars.length || Date.now() - t0 > 3600) {
+          clearInterval(iv);
+          resolve({ total: chars.length, hit: seen.size, missed: chars.map((_, i) => i).filter(i => !seen.has(i)) });
+        }
+      }, 60);
+    })`);
+    console.log('Footer Pixar all-char check:', footerHopRes);
+    assert(footerHopRes.total === 12 && footerHopRes.hit === 12, `Footer ball skipped characters: ${JSON.stringify(footerHopRes)}`);
+    await new Promise((r) => setTimeout(r, 320));
     await cdp.captureScreenshot('v3_desktop_contact_footer.png');
+
+    // Also test header Jayesh Singh wordmark hops every visible letter without skipping
+    const wmHopRes = await cdp.eval(`new Promise((resolve) => {
+      const chars = Array.from(document.querySelectorAll('#wordmarkAnim .wm-ch'));
+      const seen = new Set();
+      const t0 = Date.now();
+      document.querySelector('.wordmark')?.click();
+      const iv = setInterval(() => {
+        chars.forEach((el, idx) => {
+          if (el.getAnimations && el.getAnimations().length > 0) seen.add(idx);
+        });
+        if (seen.size === chars.length || Date.now() - t0 > 3000) {
+          clearInterval(iv);
+          resolve({ total: chars.length, hit: seen.size, missed: chars.map((_, i) => i).filter(i => !seen.has(i)) });
+        }
+      }, 50);
+    })`);
+    console.log('Wordmark Pixar all-char check:', wmHopRes);
+    assert(wmHopRes.total === 11 && wmHopRes.hit === 11, `Wordmark dot skipped characters: ${JSON.stringify(wmHopRes)}`);
+    await new Promise((r) => setTimeout(r, 350));
     await cdp.eval(`(() => {
       document.querySelector('[data-open-contact]').click();
       document.getElementById('formName').value = 'Recruiter Test';
