@@ -297,9 +297,30 @@ async function run() {
       const distCount = Array.from(document.querySelectorAll('#workGrid .case-card')).filter(c => !c.hidden).length;
       document.getElementById('workTab0').click();
       const allCount = Array.from(document.querySelectorAll('#workGrid .case-card')).filter(c => !c.hidden).length;
-      return { distCount, allCount };
+
+      // Switch to Vatsal-inspired Work Ledger and verify filtering + renumbering
+      document.getElementById('workViewLedger').click();
+      document.getElementById('workTab3').click();
+      const sysLedgerIndices = Array.from(document.querySelectorAll('#workLedger .ledger-row'))
+        .filter(r => !r.hidden)
+        .map(r => r.querySelector('.ledger-idx')?.textContent.trim());
+      document.getElementById('workTab0').click();
+      const ledgerVisible = !document.getElementById('workLedger').hidden && document.getElementById('workGrid').hidden;
+      return { distCount, allCount, ledgerVisible, sysLedgerIndices };
     })()`);
-    assert(filterRes.distCount >= 1 && filterRes.allCount === 4, `Work filter failed: ${JSON.stringify(filterRes)}`);
+    assert(filterRes.distCount >= 1 && filterRes.allCount === 4 && filterRes.ledgerVisible && filterRes.sysLedgerIndices.join(',') === '01,02', `Work filter/ledger failed: ${JSON.stringify(filterRes)}`);
+
+    // Scroll to #work and hover first ledger row to inspect phosphor bar reveal
+    await cdp.eval(`document.getElementById('work').scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await new Promise((r) => setTimeout(r, 150));
+    const rowBox = await cdp.eval(`(() => {
+      const r = document.querySelector('#workLedger .ledger-row[data-case="analytics"]').getBoundingClientRect();
+      return { x: Math.round(r.left + r.width * 0.4), y: Math.round(r.top + r.height * 0.5) };
+    })()`);
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: rowBox.x, y: rowBox.y });
+    await new Promise((r) => setTimeout(r, 260));
+    await cdp.captureScreenshot('v3_desktop_work_ledger.png');
+    await cdp.eval(`document.getElementById('workViewGallery').click()`);
 
     // Switch viewport to 1280x720 and inspect Case Modal
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
@@ -449,6 +470,20 @@ async function run() {
       document.getElementById('toast').hidden = true;
     })()`);
 
+    // Test Chapter-11 inline quick-prompt handoff to Contact modal
+    const quickPromptRes = await cdp.eval(`(() => {
+      const inp = document.getElementById('ctaQuickInput');
+      const form = document.getElementById('ctaQuickForm');
+      inp.value = 'Exploring Operations Lead roles in Mumbai';
+      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      const ok = document.getElementById('contactModal').open === true && /Operations Lead/.test(document.getElementById('formMsg').value);
+      document.getElementById('contactModalClose').click();
+      inp.value = '';
+      document.getElementById('formMsg').value = '';
+      return { ok };
+    })()`);
+    assert(quickPromptRes.ok, 'CTA quick prompt handoff failed');
+
     // 7. WCAG AA Contrast Check in Light & Dark Modes
     const contrastScript = `(() => {
       function parseRgb(str) {
@@ -506,7 +541,7 @@ async function run() {
     for (const [k, v] of Object.entries(darkContrast)) {
       if (typeof v === 'number') assert(v >= 4.5, `Dark WCAG AA fail on ${k}: ${v}`);
     }
-    await cdp.eval(`document.getElementById('overview').scrollIntoView({ behavior: 'instant' })`);
+    await cdp.eval(`window.scrollTo({ top: 0, behavior: 'instant' })`);
     await new Promise((r) => setTimeout(r, 150));
     await cdp.captureScreenshot('v3_desktop_hero_dark.png');
     await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant' })`);

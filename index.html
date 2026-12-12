@@ -138,14 +138,17 @@
             Open to Product Management &amp; Operations · Copy Email
           </button>
 
-          <h1 class="hero__title" id="heroHeading">
-            <span class="reveal-clip"><span>Product clarity.</span></span>
-            <span class="reveal-clip"><span class="reveal-delay">Field execution <em class="serif-em">scale</em><span class="red-dot pulse-dot">.</span></span></span>
-          </h1>
+          <div class="hero__bracket">
+            <span class="mono hero__eyebrow">ARCHIVE / PRODUCT &amp; OPERATIONS</span>
+            <h1 class="hero__title" id="heroHeading">
+              <span class="reveal-clip"><span>Product clarity.</span></span>
+              <span class="reveal-clip"><span class="reveal-delay">Field execution <em class="serif-em">scale</em><span class="red-dot pulse-dot">.</span></span></span>
+            </h1>
 
-          <p class="hero__lead">
-            <strong>BTech CSE ('24) → MBA Operations ('28)</strong> at LPU. Combining engineering &amp; analytics rigor with retail territory distribution and commercial launches.
-          </p>
+            <p class="hero__lead">
+              <strong>BTech CSE ('24) → MBA Operations ('28)</strong> at LPU. Combining engineering &amp; analytics rigor with retail territory distribution and commercial launches.
+            </p>
+          </div>
 
           <div class="hero__actions">
             <a class="pill pill--solid pill--lg" href="#work">See Case Studies ↓</a>
@@ -272,11 +275,18 @@
             <p class="sec-sub">Clear outcomes across territory operations, campus product launches, and data systems.</p>
           </div>
 
-          <div class="filter-chips" role="tablist" aria-label="Filter case studies">
-            <button class="fchip active" id="workTab0" type="button" role="tab" aria-selected="true" aria-controls="workGrid" data-work-filter="all">All (4)</button>
-            <button class="fchip" id="workTab1" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="distribution">Operations</button>
-            <button class="fchip" id="workTab2" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="venture">Product Launch</button>
-            <button class="fchip" id="workTab3" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="systems">Data &amp; Trajectory</button>
+          <div class="work-controls">
+            <div class="filter-chips" role="tablist" aria-label="Filter case studies">
+              <button class="fchip active" id="workTab0" type="button" role="tab" aria-selected="true" aria-controls="workGrid" data-work-filter="all">All (4)</button>
+              <button class="fchip" id="workTab1" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="distribution">Operations</button>
+              <button class="fchip" id="workTab2" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="venture">Product Launch</button>
+              <button class="fchip" id="workTab3" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="systems">Data &amp; Trajectory</button>
+            </div>
+
+            <div class="view-switch" role="group" aria-label="Switch proof layout">
+              <button class="view-pill active" id="workViewGallery" type="button" data-work-view="gallery" aria-pressed="true">Gallery</button>
+              <button class="view-pill" id="workViewLedger" type="button" data-work-view="ledger" aria-pressed="false">Index Ledger</button>
+            </div>
           </div>
         </div>
 
@@ -498,6 +508,49 @@
               </div>
             </div>
           </article>
+        </div>
+
+        <!-- Vatsal-inspired Archival Numbered Ledger View (phosphor hover reveal) -->
+        <div class="work-ledger" id="workLedger" aria-label="Numbered proof index ledger" hidden>
+          <button class="ledger-row" type="button" data-case="cavinkare" data-domain="distribution">
+            <span class="ledger-idx mono">01</span>
+            <div class="ledger-main">
+              <strong class="ledger-title">CavinKare — Mumbai 6-Beat Territory</strong>
+              <div class="ledger-desc-wrap"><p class="ledger-desc">Managed ~300 General Trade &amp; Supermarket outlets across 6 fixed beats at ~50 stores/day along Western Mumbai.</p></div>
+            </div>
+            <span class="ledger-domain mono">FMCG Operations</span>
+            <span class="ledger-arrow mono" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="ledger-row" type="button" data-case="bloom" data-domain="venture">
+            <span class="ledger-idx mono">02</span>
+            <div class="ledger-main">
+              <strong class="ledger-title">Bloom — Vision NXT Institutional Lot</strong>
+              <div class="ledger-desc-wrap"><p class="ledger-desc">Concepted, negotiated vendor MOQs, and fulfilled an ~₹60,000 custom notebooks &amp; seed pens order on schedule.</p></div>
+            </div>
+            <span class="ledger-domain mono">Product &amp; Procurement</span>
+            <span class="ledger-arrow mono" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="ledger-row" type="button" data-case="analytics" data-domain="systems">
+            <span class="ledger-idx mono">03</span>
+            <div class="ledger-main">
+              <strong class="ledger-title">ERP &amp; Decision Analytics Stack</strong>
+              <div class="ledger-desc-wrap"><p class="ledger-desc">Connected SAP Business One workflows, clean SQL schemas, 13h 32m Python Pandas &amp; EY AI Power BI visibility.</p></div>
+            </div>
+            <span class="ledger-domain mono">SAP B1 · SQL · BI</span>
+            <span class="ledger-arrow mono" aria-hidden="true">↗</span>
+          </button>
+
+          <button class="ledger-row" type="button" data-case="lpu" data-domain="systems">
+            <span class="ledger-idx mono">04</span>
+            <div class="ledger-main">
+              <strong class="ledger-title">BTech CSE ’24 → MBA Operations ’28</strong>
+              <div class="ledger-desc-wrap"><p class="ledger-desc">Engineering systems foundation tested on quota-carrying field distribution routes before MBA Operations specialization.</p></div>
+            </div>
+            <span class="ledger-domain mono">LPU Trajectory</span>
+            <span class="ledger-arrow mono" aria-hidden="true">↗</span>
+          </button>
         </div>
       </div>
     </section>
@@ -810,6 +863,10 @@
           <span class="mono cta-kicker">— WHAT’S NEXT?</span>
           <h2 id="contactHeading">Let’s build &amp; scale<br />operations <em class="serif-em">together</em>.</h2>
           <p class="cta-sub">Product Management · Operations Management · Supply Chain · Business Analyst</p>
+          <form class="cta-prompt" id="ctaQuickForm">
+            <input id="ctaQuickInput" type="text" placeholder="Share a role, team challenge, or interview slot…" aria-label="Quick message for Jayesh Singh" />
+            <button class="cta-prompt__btn mono" type="submit" aria-label="Continue with message">↗</button>
+          </form>
           <div class="cta-banner__btns">
             <button class="pill pill--solid pill--lg" type="button" data-open-contact>Send message ↗</button>
             <button class="pill pill--terracotta-outline pill--lg" id="downloadResumeBtn" type="button" data-download-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">

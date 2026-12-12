@@ -410,7 +410,7 @@
       const points = visibleChars.map((el) => {
         const r = el.getBoundingClientRect();
         const ch = (el.textContent || '').trim();
-        const tall = /[A-Zbdfhklt]/.test(ch);
+        const tall = /[A-Zbdfhiklt]/.test(ch);
         return {
           x: Math.round(r.left + r.width * 0.5 - dotRect.width * 0.5 - dotRect.left),
           y: tall ? -10 : -7,
@@ -612,28 +612,51 @@
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
       } else {
+        const arc = [
+          { x: cw * 0.18, y: ch * 0.68, lbl: '’24 CSE', c: '#60a5fa' },
+          { x: cw * 0.50, y: ch * 0.46, lbl: '’25–26 OPS', c: '#34d399' },
+          { x: cw * 0.82, y: ch * 0.26, lbl: '’28 MBA', c: '#ff6b57' }
+        ];
+        const cpX = cw * 0.48;
+        const cpY = ch * 0.62;
         ctx.beginPath();
-        for (let x = cw * 0.12; x <= cw * 0.88; x += 6) {
-          const norm = (x - cw * 0.12) / (cw * 0.76);
-          const y = ch * 0.74 - Math.pow(norm, 1.55) * (ch * 0.44) + Math.sin(norm * 6 + t * 2) * 5;
-          if (x === cw * 0.12) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = '#ff6b57';
-        ctx.lineWidth = 3;
+        ctx.moveTo(arc[0].x, arc[0].y);
+        ctx.quadraticCurveTo(cpX, cpY, arc[2].x, arc[2].y);
+        ctx.strokeStyle = 'rgba(255, 107, 87, 0.65)';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
 
         const cometNorm = (t * 0.35) % 1;
-        const cx = cw * 0.12 + cometNorm * (cw * 0.76);
-        const cy = ch * 0.74 - Math.pow(cometNorm, 1.55) * (ch * 0.44) + Math.sin(cometNorm * 6 + t * 2) * 5;
+        const inv = 1 - cometNorm;
+        const cx = inv * inv * arc[0].x + 2 * inv * cometNorm * cpX + cometNorm * cometNorm * arc[2].x;
+        const cy = inv * inv * arc[0].y + 2 * inv * cometNorm * cpY + cometNorm * cometNorm * arc[2].y;
         ctx.beginPath();
         ctx.arc(cx, cy, 10, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255, 107, 87, 0.28)';
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = '#ffffff';
         ctx.fill();
+
+        arc.forEach((n, idx) => {
+          const pulse = 1 + 0.14 * Math.sin(t * 2 + idx);
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 12 * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = n.c;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f4f4f6';
+          ctx.fillText(n.lbl, n.x, n.y + 22);
+        });
       }
 
       ctx.restore();
@@ -901,6 +924,28 @@
     const tablist = document.querySelector('#work .filter-chips[role="tablist"]');
     const tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
     const cards = Array.from(document.querySelectorAll('#workGrid .case-card'));
+    const workGrid = document.getElementById('workGrid');
+    const workLedger = document.getElementById('workLedger');
+    const ledgerRows = Array.from(document.querySelectorAll('#workLedger .ledger-row'));
+    const viewGalleryBtn = document.getElementById('workViewGallery');
+    const viewLedgerBtn = document.getElementById('workViewLedger');
+
+    function setWorkView(mode) {
+      const isLedger = mode === 'ledger';
+      if (workGrid) workGrid.hidden = isLedger;
+      if (workLedger) workLedger.hidden = !isLedger;
+      if (viewGalleryBtn) {
+        viewGalleryBtn.classList.toggle('active', !isLedger);
+        viewGalleryBtn.setAttribute('aria-pressed', String(!isLedger));
+      }
+      if (viewLedgerBtn) {
+        viewLedgerBtn.classList.toggle('active', isLedger);
+        viewLedgerBtn.setAttribute('aria-pressed', String(isLedger));
+      }
+    }
+
+    viewGalleryBtn?.addEventListener('click', () => setWorkView('gallery'));
+    viewLedgerBtn?.addEventListener('click', () => setWorkView('ledger'));
 
     function applyFilter(filterKey, activeTab) {
       tabs.forEach((t) => {
@@ -909,13 +954,25 @@
         t.setAttribute('aria-selected', selected ? 'true' : 'false');
         t.tabIndex = selected ? 0 : -1;
         if (selected) {
-          document.getElementById('workGrid')?.setAttribute('aria-labelledby', t.id);
+          workGrid?.setAttribute('aria-labelledby', t.id);
         }
       });
 
       cards.forEach((card) => {
         const domains = (card.dataset.domain || '').split(/\s+/);
         card.hidden = !(filterKey === 'all' || domains.includes(filterKey));
+      });
+
+      let visibleNum = 0;
+      ledgerRows.forEach((row) => {
+        const domains = (row.dataset.domain || '').split(/\s+/);
+        const show = filterKey === 'all' || domains.includes(filterKey);
+        row.hidden = !show;
+        if (show) {
+          visibleNum += 1;
+          const idxEl = row.querySelector('.ledger-idx');
+          if (idxEl) idxEl.textContent = visibleNum < 10 ? `0${visibleNum}` : String(visibleNum);
+        }
       });
     }
 
@@ -935,6 +992,13 @@
         if (!key) return;
         const trigger = e.target.closest('[data-open-case]') || card;
         openCaseFn(key, trigger);
+      });
+    });
+
+    ledgerRows.forEach((row) => {
+      row.addEventListener('click', () => {
+        const key = row.dataset.case;
+        if (key) openCaseFn(key, row);
       });
     });
   }
@@ -1365,6 +1429,17 @@
 
     document.querySelectorAll('[data-open-contact]').forEach((btn) => {
       btn.addEventListener('click', () => openContact(btn));
+    });
+
+    const ctaQuickForm = document.getElementById('ctaQuickForm');
+    const ctaQuickInput = document.getElementById('ctaQuickInput');
+    ctaQuickForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const note = (ctaQuickInput?.value || '').trim();
+      if (note && formMsg) {
+        formMsg.value = note;
+      }
+      openContact(ctaQuickInput || ctaQuickForm);
     });
 
     contactCloseBtn?.addEventListener('click', closeContact);
