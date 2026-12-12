@@ -3,6 +3,9 @@
 
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('js-ready');
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+  }
 
   const CASES = {
     cavinkare: {
@@ -984,6 +987,8 @@
     function applyTheme(dark) {
       if (dark) document.documentElement.setAttribute('data-theme', 'dark');
       else document.documentElement.removeAttribute('data-theme');
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', dark ? '#0B0B0F' : '#FFFFFF');
       if (themeBtn) {
         themeBtn.setAttribute('aria-pressed', String(dark));
         themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -994,7 +999,7 @@
 
     let savedDark = false;
     try {
-      savedDark = window.localStorage.getItem('portfolio_theme') === 'dark';
+      savedDark = window.localStorage.getItem('jayesh_theme') === 'dark';
     } catch (_) {
       savedDark = false;
     }
@@ -1004,9 +1009,53 @@
       const isDark = document.documentElement.getAttribute('data-theme') !== 'dark';
       applyTheme(isDark);
       try {
-        window.localStorage.setItem('portfolio_theme', isDark ? 'dark' : 'light');
+        window.localStorage.setItem('jayesh_theme', isDark ? 'dark' : 'light');
       } catch (_) {}
     });
+
+    // Clean in-page anchor navigation without mutating URL hash
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const href = anchor.getAttribute('href') || '';
+        const targetId = href.slice(1);
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (!targetEl) return;
+        e.preventDefault();
+        if (targetId === 'overview') {
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+        } else {
+          targetEl.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+        }
+        if (window.location.hash) {
+          try {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          } catch (_) {}
+        }
+      });
+    });
+
+    // Ensure reload or clean landing always starts at Home top (#overview)
+    const enforceHomeOnLoad = () => {
+      const navEntries = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType('navigation') : [];
+      const isReload = (navEntries[0] && navEntries[0].type === 'reload') || (window.performance && window.performance.navigation && window.performance.navigation.type === 1);
+      if (isReload && window.location.hash) {
+        try {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        } catch (_) {}
+      }
+      if (!window.location.hash || isReload) {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        updateScrollUI();
+      }
+    };
+
+    window.addEventListener('load', enforceHomeOnLoad);
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted || !window.location.hash) {
+        enforceHomeOnLoad();
+      }
+    });
+    enforceHomeOnLoad();
 
     document.querySelectorAll('[data-copy]').forEach((el) => {
       el.addEventListener('click', () => {

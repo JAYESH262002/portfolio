@@ -527,6 +527,28 @@ async function run() {
       }
       assert(fs.existsSync(expectedDownload) && fs.statSync(expectedDownload).size === samplePdfBytes.length, 'Dynamic resume download failed');
       console.log('Dynamic resume download verified: Arbitrary-Candidate-CV.pdf');
+
+      // 11. Reload / Scroll-to-Top Home Check
+      await cdp.eval(`(() => {
+        document.querySelector('#primaryNav a[href="#contact"]').click();
+        history.replaceState(null, '', '#contact');
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+      })()`);
+      await new Promise((r) => setTimeout(r, 120));
+      await cdp.send('Page.reload', { ignoreCache: false });
+      await new Promise((r) => setTimeout(r, 350));
+      const reloadState = await cdp.eval(`(() => ({
+        scrollY: window.scrollY,
+        hash: window.location.hash,
+        overviewActive: document.querySelector('#primaryNav .nav__link[data-section="overview"]')?.classList.contains('active')
+      }))()`);
+      console.log('Reload Home check:', reloadState);
+      assert(reloadState.scrollY === 0 && reloadState.hash === '' && reloadState.overviewActive, `Reload did not return to Home top: ${JSON.stringify(reloadState)}`);
+
+      // Clicking nav link scrolls smoothly without leaving hash in URL bar
+      await cdp.eval(`document.querySelector('#primaryNav a[href="#contact"]').click()`);
+      await new Promise((r) => setTimeout(r, 250));
+      assert((await cdp.eval(`window.location.hash`)) === '', 'Anchor click mutated URL hash');
     } finally {
       server.close();
       try { fs.rmSync(tmpDownloadDir, { recursive: true, force: true }); } catch {}

@@ -36,6 +36,17 @@
   <link rel="apple-touch-icon" href="assets/mark.svg" />
   <script>
     try {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      var navEntries = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+      var isReload = (navEntries[0] && navEntries[0].type === 'reload') || (window.performance && window.performance.navigation && window.performance.navigation.type === 1);
+      if (isReload && location.hash) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      if (!location.hash) {
+        window.scrollTo(0, 0);
+      }
       if (localStorage.getItem('jayesh_theme') === 'dark') {
         document.documentElement.setAttribute('data-theme', 'dark');
         var tc = document.querySelector('meta[name="theme-color"]');
