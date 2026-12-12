@@ -78,10 +78,12 @@ module.exports = function handler(req, res) {
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const asciiName = safeAsciiFilename(selected.name);
   const encodedName = encodeURIComponent(selected.name);
+  const isInline = query.inline === '1' && ext === '.pdf';
+  const disposition = isInline ? 'inline' : 'attachment';
 
   res.setHeader('Content-Type', contentType);
   res.setHeader('Content-Length', String(selected.size));
-  res.setHeader('Content-Disposition', `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedName}`);
+  res.setHeader('Content-Disposition', `${disposition}; filename="${asciiName}"; filename*=UTF-8''${encodedName}`);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'no-store');
 

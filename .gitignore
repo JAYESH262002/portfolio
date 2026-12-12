@@ -1,6 +1,9 @@
 .DS_Store
 screenshots/
 .vercel/
+backups/
+chat-history.txt
 assets/Jayesh-Singh-Resume.pdf
 assets/jayesh-halftone.png
+assets/jayesh-singh-portrait.png
 assets/jayesh-singh.png

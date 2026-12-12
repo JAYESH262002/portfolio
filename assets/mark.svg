@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="12" fill="#0F172A" />
-  <rect x="2" y="2" width="44" height="44" rx="10" fill="none" stroke="rgba(244, 247, 252, 0.16)" stroke-width="1" />
-  <text x="23" y="31" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="22" fill="#F4F7FC" letter-spacing="-0.5">JS</text>
-  <circle cx="37" cy="12" r="3.2" fill="#EA580C" />
-  <circle cx="11" cy="12" r="2.2" fill="#3B82F6" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" role="img" aria-label="Jayesh Singh Verified Shield Mark">
+  <path d="M8 2H28L34 8V26L18 34L2 26V8L8 2Z" fill="#0A0A0B" />
+  <circle cx="26.5" cy="11.5" r="2.6" fill="#E5484D" />
+  <text x="9.5" y="23" fill="#FFFFFF" font-family="'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" font-weight="800" font-size="13" letter-spacing="-0.04em">JS</text>
 </svg>

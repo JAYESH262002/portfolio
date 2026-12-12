@@ -3,31 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jayesh Singh — Operations, Distribution &amp; Ventures</title>
-  <meta name="description" content="Portfolio of Jayesh Singh — MBA (Operations) candidate at LPU and BTech Computer Science graduate with FMCG distribution experience at CavinKare and campus venture execution with Bloom." />
-  <meta name="author" content="Jayesh Singh" />
-  <meta name="theme-color" content="#F4F7FC" />
-
-  <meta property="og:title" content="Jayesh Singh — Operations, Distribution &amp; Ventures" />
-  <meta property="og:description" content="MBA (Operations) candidate and BTech Computer Science graduate combining frontline FMCG distribution, campus venture execution, and analytical tooling." />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Jayesh Singh — Product Management &amp; Operations</title>
+  <meta
+    name="description"
+    content="Product Management &amp; Operations portfolio of Jayesh Singh — ~300 Mumbai retail outlets across 6 beats (CavinKare), ~₹60,000 institutional launch (Bloom), SAP Business One, SQL &amp; Python Pandas, BTech CSE '24 &amp; MBA Operations '28."
+  />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://jayesh-singh-portfolio.vercel.app/" />
-  <meta property="og:image" content="https://jayesh-singh-portfolio.vercel.app/assets/jayesh-singh-color.png" />
+  <meta property="og:title" content="Jayesh Singh — Product Management &amp; Operations" />
+  <meta
+    property="og:description"
+    content="~300 Mumbai retail stores · ~₹60,000 Vision NXT launch · SAP Business One, SQL &amp; Python Pandas."
+  />
+  <meta property="og:image" content="assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Jayesh Singh — Operations, Distribution &amp; Ventures" />
-  <meta name="twitter:description" content="Operations, retail distribution, and commercial execution portfolio." />
-  <link rel="canonical" href="https://jayesh-singh-portfolio.vercel.app/" />
+  <meta name="twitter:title" content="Jayesh Singh — Product Management &amp; Operations" />
+  <meta
+    name="twitter:description"
+    content="~300 Mumbai retail outlets across 6 beats · ~₹60,000 Bloom launch · SAP Business One, SQL &amp; Python Pandas."
+  />
+  <meta name="twitter:image" content="assets/og-card.png" />
 
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg" />
+  <link rel="apple-touch-icon" href="assets/mark.svg" />
+  <script>
+    try {
+      if (localStorage.getItem('jayesh_theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute('content', '#0B0B0F');
+      }
+    } catch (e) {}
+  </script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Jayesh Singh",
-      "url": "https://jayesh-singh-portfolio.vercel.app/",
+      "jobTitle": "Product Management & Operations Associate",
       "email": "mailto:jayeshsingh9b@gmail.com",
-      "telephone": "+91-8957196321",
-      "sameAs": ["https://www.linkedin.com/in/jsingh26"],
-      "jobTitle": "MBA (Operations) Candidate & Sales Operations Professional",
+      "telephone": "+918957196321",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Phagwara",
@@ -37,770 +60,690 @@
       "alumniOf": {
         "@type": "CollegeOrUniversity",
         "name": "Lovely Professional University"
-      }
+      },
+      "sameAs": [
+        "https://www.linkedin.com/in/jsingh26"
+      ],
+      "knowsAbout": [
+        "Product Management",
+        "Operations Management",
+        "Supply Chain",
+        "SAP Business One",
+        "SQL",
+        "Python Pandas",
+        "Vendor Negotiation"
+      ]
     }
   </script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
-
-  <script>
-    (function () {
-      var KEY = 'jayesh-theme-session';
-      var mode = 'light';
-      try {
-        localStorage.removeItem('jayesh-theme-v3');
-      } catch (e) {}
-      try {
-        var navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
-        var navType = navEntries && navEntries.length ? navEntries[0].type : '';
-        var isReload = navType === 'reload' || (!navType && performance.navigation && performance.navigation.type === 1);
-        var isBackForward = navType === 'back_forward' || (!navType && performance.navigation && performance.navigation.type === 2);
-
-        if ((isReload || isBackForward) && sessionStorage.getItem(KEY) === 'dark') {
-          mode = 'dark';
-        } else {
-          sessionStorage.removeItem(KEY);
-        }
-      } catch (e) {
-        mode = 'light';
-      }
-      document.documentElement.dataset.mode = mode;
-      if (mode === 'dark') {
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', '#0B101B');
-      }
-    })();
-  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
 
-  <!-- Refined Single-Accent Scroll Progress Hairline -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-  <!-- ============ Floating Pill Header ============ -->
+  <!-- ============ CLEAN GALLERY HEADER ============ -->
   <header class="hdr" id="siteHeader">
-    <div class="shell">
-      <div class="hdr__bar">
-        <a class="brand" href="#overview" aria-label="Jayesh Singh — Back to top">
-          <span class="brand__avatar-wrap">
-            <img class="brand__avatar" src="assets/jayesh-singh-color.png" alt="Jayesh Singh" width="38" height="38" />
-          </span>
-          <span class="brand__meta">
-            <span class="brand__name">JAYESH SINGH</span>
-            <span class="brand__sub mono">MBA (Operations) · BTech CS</span>
-          </span>
-        </a>
+    <div class="container hdr__inner">
+      <a class="wordmark" href="#overview" aria-label="Jayesh Singh Home">
+        <img class="brand__mark" src="assets/mark.svg" alt="" width="24" height="24" />
+        <span class="wordmark__text" id="wordmarkAnim">
+          <span class="wm-root">Jayesh</span><span class="wm-mid">&nbsp;Singh</span><span class="wm-dot" aria-hidden="true"></span>
+        </span>
+      </a>
 
-        <nav class="nav" id="primaryNav" aria-label="Primary navigation">
-          <div class="nav__track">
-            <span class="nav__pill" id="navPill" aria-hidden="true"></span>
-            <a class="nav__link active" href="#overview" data-section="overview">Overview</a>
-            <a class="nav__link" href="#approach" data-section="approach">Approach</a>
-            <a class="nav__link" href="#experience" data-section="experience">Experience</a>
-            <a class="nav__link" href="#credentials" data-section="credentials">Credentials</a>
-            <a class="nav__link" href="#contact" data-section="contact">Contact</a>
-          </div>
-        </nav>
+      <nav class="nav" id="primaryNav" aria-label="Primary navigation">
+        <span class="nav__slider" id="navSlider" aria-hidden="true"></span>
+        <a class="nav__link active" href="#overview" data-section="overview">Overview</a>
+        <a class="nav__link" href="#work" data-section="work">Work</a>
+        <a class="nav__link" href="#lab" data-section="lab">Route &amp; Terms</a>
+        <a class="nav__link" href="#skills" data-section="skills">Capabilities</a>
+        <a class="nav__link" href="#contact" data-section="contact">Contact</a>
+      </nav>
 
-        <div class="hdr__tools">
-          <button class="tz-pill" id="istClockBtn" type="button" aria-label="Live India Standard Time clock — click to switch 12 or 24 hour format" title="Asia/Kolkata (UTC+5:30) — Click to toggle format">
-            <svg class="tz-pill__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 7v5l3 2" />
-            </svg>
-            <span class="tz-pill__time tnum" id="istTime">--:--</span>
-            <span class="tz-pill__zone mono" id="istZone">IST</span>
-          </button>
-
-          <button class="status-pill magnetic" type="button" data-open-contact aria-label="Available for opportunities — click to get in touch">
-            <span class="status-pill__dot" aria-hidden="true"></span>
-            <span>Available</span>
-          </button>
-
-          <button class="icon-btn magnetic" id="themeToggleBtn" type="button" aria-label="Switch color theme" aria-pressed="false">
-            <svg class="theme-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <svg class="theme-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
-              <circle cx="12" cy="12" r="4.5" />
-              <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" />
-            </svg>
-          </button>
-
-          <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNav">
-            <span></span>
-            <span></span>
-          </button>
-        </div>
+      <div class="hdr__actions">
+        <a class="hdr__text-link hide-sm" href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <button class="theme-btn" id="themeToggleBtn" type="button" aria-label="Switch color theme" aria-pressed="false" title="Toggle Obsidian dark mode">
+          <svg class="theme-icon theme-icon--moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.6 5.6 0 1 0 7 7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          <svg class="theme-icon theme-icon--sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <button class="pill pill--solid" type="button" data-download-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">
+          Resume ↓
+        </button>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+          <span></span>
+          <span></span>
+        </button>
       </div>
     </div>
+    <div class="hdr__progress" id="hdrProgress" aria-hidden="true"></div>
   </header>
 
   <main id="main">
-    <!-- ============ Overview / Hero ============ -->
+    <!-- ============ 01 // AT-A-GLANCE HERO & CAREER ARC ============ -->
     <section id="overview" class="hero" aria-labelledby="heroHeading">
-      <div class="hero__ambient" aria-hidden="true"></div>
-      <div class="hero__gridlines" aria-hidden="true"></div>
-      <canvas class="hero__bgfx" id="heroBgFx" aria-hidden="true"></canvas>
-      <div class="hero__typewall" aria-hidden="true">
-        <span class="typewall__row">OPERATIONS</span>
-        <span class="typewall__row typewall__row--outline">DISTRIBUTION</span>
-        <span class="typewall__row">SYSTEMS</span>
-      </div>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <button class="status-tag" type="button" data-copy="jayeshsingh9b@gmail.com" title="Click to copy email">
+            <span class="status-dot status-dot--red" aria-hidden="true"></span>
+            Open to Product Management &amp; Operations · Copy Email
+          </button>
 
-      <div class="shell">
-        <div class="hero__grid">
-          <div class="hero__copy">
-            <p class="eyebrow rv" style="--d:40ms">
-              <span>Phagwara, Punjab · Open to</span>
-              <button class="role-ticker" id="roleTicker" type="button" aria-label="Switch target role focus">
-                <span class="role-ticker__word" id="roleTickerWord">Operations</span>
-              </button>
-              <span>Roles &amp; Internships</span>
-            </p>
+          <h1 class="hero__title" id="heroHeading">
+            <span class="reveal-clip"><span>Product clarity.</span></span>
+            <span class="reveal-clip"><span class="reveal-delay">Field execution scale<span class="red-dot pulse-dot">.</span></span></span>
+          </h1>
 
-            <h1 class="hero__title" id="heroHeading">
-              <span class="line-mask"><span class="line-inner" style="--d:90ms">Jayesh Singh</span></span>
-              <span class="hero__subtitle line-mask"><span class="line-inner" style="--d:160ms">Operations, <em>retail distribution</em> &amp; structured systems.</span></span>
-            </h1>
+          <p class="hero__lead">
+            <strong>BTech CSE ('24) → MBA Operations ('28)</strong> at LPU. Combining engineering &amp; analytics rigor with retail territory distribution and commercial launches.
+          </p>
 
-            <p class="hero__summary rv" style="--d:220ms">
-              MBA (Operations) candidate at Lovely Professional University and BTech Computer Science graduate. Grounded in FMCG route execution at <strong>CavinKare</strong> and campus brand commerce with <strong>Bloom</strong>—backed by foundational Excel, SQL, Python (Pandas), and Power BI.
-            </p>
-
-            <div class="hero__actions rv" style="--d:290ms">
-              <button class="btn btn--primary magnetic" type="button" data-open-contact>
-                <span>Get in Touch</span>
-                <span class="btn__arr" aria-hidden="true">→</span>
-              </button>
-              <a class="btn btn--outline magnetic" href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer">
-                <span>LinkedIn</span>
-                <span class="btn__arr btn__arr--diag" aria-hidden="true">↗</span>
-              </a>
-              <button class="btn btn--ghost magnetic copy-btn" type="button" data-copy="jayeshsingh9b@gmail.com" data-copy-label="Email" aria-label="Copy email jayeshsingh9b@gmail.com" title="Copy email">
-                <span>jayeshsingh9b@gmail.com</span>
-                <span class="copy-ico" aria-hidden="true">
-                  <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                </span>
-              </button>
-            </div>
+          <div class="hero__actions">
+            <a class="pill pill--solid pill--lg" href="#work">See Case Studies ↓</a>
+            <button class="pill pill--outline pill--lg" type="button" data-download-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">Download Resume</button>
+            <button class="pill pill--ghost-link mono" type="button" data-view-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">View PDF ↗</button>
           </div>
 
-          <div class="hero__visual rv" style="--d:190ms">
-            <div class="portrait-stage" id="portraitCard">
-              <span class="portrait-stage__aura" aria-hidden="true"></span>
-              <img class="portrait-stage__img" id="portraitImg" src="assets/jayesh-singh-color.png" alt="Jayesh Singh" width="960" height="924" decoding="async" fetchpriority="high" />
+          <div class="hero__proofs" aria-label="Headline outcomes">
+            <div class="proof-stat">
+              <strong><span class="count-up" data-count-prefix="~" data-count-to="300">~300</span> Outlets</strong>
+              <span>6 Mumbai Beats · CavinKare</span>
+            </div>
+            <div class="proof-stat">
+              <strong><span class="count-up" data-count-prefix="~₹" data-count-to="60000">~₹60,000</span></strong>
+              <span>Lead Negotiator · Bloom</span>
+            </div>
+            <div class="proof-stat">
+              <strong>SAP · SQL · Python</strong>
+              <span>13h 32m Pandas · EY AI Certs</span>
             </div>
           </div>
         </div>
 
-        <!-- Editorial 4-Column Proof Strip -->
-        <div class="proof-strip rv" style="--d:340ms" aria-label="Key execution metrics">
-          <button class="proof-cell spotlight-card" type="button" data-jump-chapter="0">
-            <div class="proof-cell__top">
-              <span class="mono proof-cell__kicker">Bloom · BrandSell</span>
-              <span class="proof-cell__arr" aria-hidden="true">↘</span>
-            </div>
-            <strong class="proof-cell__num tnum" data-count-prefix="~₹" data-count-to="60000">~₹60,000</strong>
-            <span class="proof-cell__label">Revenue generated</span>
-            <span class="proof-cell__meta">Vision NXT 2026 conference order</span>
-          </button>
+        <!-- Single Unified Visual Story Card: How Jayesh Creates Value -->
+        <aside class="arc-card" aria-label="From code and data to field operations">
+          <div class="arc-card__head mono">
+            <span>HOW IT CONNECTS // OVERVIEW</span>
+            <span class="arc-live"><i class="avail-dot"></i> CODE → FIELD → OPS</span>
+          </div>
 
-          <button class="proof-cell spotlight-card" type="button" data-jump-chapter="1">
-            <div class="proof-cell__top">
-              <span class="mono proof-cell__kicker">CavinKare · Mumbai</span>
-              <span class="proof-cell__arr" aria-hidden="true">↘</span>
+          <div class="arc-steps">
+            <div class="arc-step">
+              <span class="mono arc-step__num">01 · FOUNDATION</span>
+              <strong>Systems &amp; Data Analysis</strong>
+              <p>BTech CSE ('24) grounded in SQL querying, 13h 32m Python Pandas, SAP Business One, and EY AI Spreadsheets.</p>
+              <div class="arc-chips mono">
+                <span>BTech CSE '24</span>
+                <span>SAP B1</span>
+                <span>SQL · Pandas</span>
+              </div>
             </div>
-            <strong class="proof-cell__num tnum" data-count-prefix="~" data-count-to="50" data-count-suffix="/day">~50/day</strong>
-            <span class="proof-cell__label">Outlets across 6 beats</span>
-            <span class="proof-cell__meta">~300 distinct stores covered</span>
-          </button>
 
-          <button class="proof-cell spotlight-card" type="button" data-jump-chapter="2">
-            <div class="proof-cell__top">
-              <span class="mono proof-cell__kicker">LPU · Credentials</span>
-              <span class="proof-cell__arr" aria-hidden="true">↘</span>
-            </div>
-            <strong class="proof-cell__num">BTech + MBA</strong>
-            <span class="proof-cell__label">Engineering &amp; Operations</span>
-            <span class="proof-cell__meta">CSE '24 · MBA Operations '26–28</span>
-          </button>
+            <div class="arc-arrow" aria-hidden="true">↓</div>
 
-          <a class="proof-cell proof-cell--link spotlight-card" href="#experience">
-            <div class="proof-cell__top">
-              <span class="mono proof-cell__kicker">Career Chronology</span>
-              <span class="proof-cell__arr" aria-hidden="true">↘</span>
+            <div class="arc-step is-highlight">
+              <span class="mono arc-step__num">02 · PROVEN IN THE MARKET</span>
+              <strong>Field Operations &amp; Venture Execution</strong>
+              <p>Managed ~50 retail outlet visits daily across 6 beats at CavinKare (~300 stores) and led supplier negotiations for Bloom (~₹60,000 revenue).</p>
+              <div class="arc-chips mono">
+                <span>~300 Stores</span>
+                <span>~50/day</span>
+                <span>~₹60,000 Kit</span>
+              </div>
             </div>
-            <strong class="proof-cell__num">01 → 03</strong>
-            <span class="proof-cell__label">Explore full timeline</span>
-            <span class="proof-cell__meta">Commerce, field ops &amp; systems</span>
-          </a>
+
+            <div class="arc-arrow" aria-hidden="true">↓</div>
+
+            <div class="arc-step">
+              <span class="mono arc-step__num">03 · NEXT IMPACT</span>
+              <strong>Product Management &amp; Operations Strategy</strong>
+              <p>Pursuing MBA Operations (LPU, '26–'28) to scale distribution cadence, vendor terms, and data-led product decisions.</p>
+              <div class="arc-chips mono">
+                <span>MBA Ops '28</span>
+                <span>Open to Relocate</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ SIGNATURE 1.1S OBSIDIAN CUTOUT HIGHLIGHT REEL ============ -->
+    <section class="reel-band" aria-label="Featured Proof Highlights">
+      <div class="reel-band__glow" aria-hidden="true"></div>
+      <div class="container reel-band__inner">
+        <div class="reel-band__top mono">
+          <span id="reelCounter">001 / 004</span>
+          <span class="reel-band__label" id="reelCaption">CAVINKARE · ANDHERI–BANDRA · ~300 OUTLETS</span>
+        </div>
+
+        <div class="cutout-stage" id="cutoutStage" role="tabpanel" aria-labelledby="reelTab0">
+          <canvas id="reelCanvas" class="cutout-canvas" width="920" height="260" aria-hidden="true"></canvas>
+          <svg class="cutout-svg" viewBox="0 0 920 260" role="img" aria-label="Featured execution cutout letter mask">
+            <defs>
+              <mask id="reelCutoutMask">
+                <rect width="920" height="260" fill="#FFFFFF" />
+                <text x="460" y="218" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="250" letter-spacing="-0.06em" fill="#000000" id="cutoutMaskText">OPS.</text>
+              </mask>
+            </defs>
+            <rect width="920" height="260" fill="#0A0A0B" mask="url(#reelCutoutMask)" />
+            <text x="460" y="218" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="250" letter-spacing="-0.06em" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" id="cutoutStrokeText">OPS.</text>
+          </svg>
+        </div>
+
+        <div class="reel-band__bottom">
+          <div class="reel-tabs" role="tablist" aria-label="Select highlight pillar">
+            <button class="reel-tab active" id="reelTab0" type="button" role="tab" aria-selected="true" aria-controls="cutoutStage" data-reel-idx="0">
+              <strong>Operations</strong>
+              <span>~300 Stores · 6 Beats</span>
+            </button>
+            <button class="reel-tab" id="reelTab1" type="button" role="tab" aria-selected="false" aria-controls="cutoutStage" data-reel-idx="1">
+              <strong>Product Launch</strong>
+              <span>Bloom · ~₹60,000 Kit</span>
+            </button>
+            <button class="reel-tab" id="reelTab2" type="button" role="tab" aria-selected="false" aria-controls="cutoutStage" data-reel-idx="2">
+              <strong>Analytics Stack</strong>
+              <span>SAP B1 · SQL · Pandas</span>
+            </button>
+            <button class="reel-tab" id="reelTab3" type="button" role="tab" aria-selected="false" aria-controls="cutoutStage" data-reel-idx="3">
+              <strong>Education Arc</strong>
+              <span>CSE '24 → MBA Ops '28</span>
+            </button>
+          </div>
+
+          <button class="reel-ctrl mono" id="reelCycleBtn" type="button" aria-pressed="true">Pause reel ⏸</button>
         </div>
       </div>
     </section>
 
-    <!-- ============ Interactive Three-Lens Operating Perspective (#approach) ============ -->
-    <section id="approach" class="section section--tinted approach" aria-labelledby="approachHeading">
-      <div class="shell">
-        <div class="approach__bar rv">
-          <span class="eyebrow">01 / Perspective &amp; Approach</span>
-          <span class="mono approach__tag">Distribution · Campus Commerce · Analytical Systems</span>
-        </div>
-
-        <div class="approach__grid">
-          <!-- Left: Interactive Operating Blueprint Card -->
-          <div class="panel perspective-card spotlight-card rv" id="perspectiveCard">
-            <div class="perspective-card__head">
-              <span class="mono perspective-card__eyebrow">Operating Lens · <span id="perspectiveIndex">01</span> / 03</span>
-              <span class="mono perspective-card__shape" id="perspectiveShapeLabel">Territory Loop</span>
-            </div>
-
-            <div class="perspective-stage" id="perspectiveStage">
-              <!-- Panel 0: Distribution -->
-              <div class="lens-view is-active" id="lensPanel0" role="tabpanel" aria-labelledby="perspectiveTab0" data-lens-panel="0">
-                <div class="lens-flow" aria-hidden="true">
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">01</span>
-                    <strong class="lens-node__title">6-Beat Routing</strong>
-                    <span class="lens-node__sub">~50 outlets daily</span>
-                  </div>
-                  <span class="lens-arrow">→</span>
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">02</span>
-                    <strong class="lens-node__title">Order &amp; Stock</strong>
-                    <span class="lens-node__sub">Primary &amp; secondary</span>
-                  </div>
-                  <span class="lens-arrow">→</span>
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">03</span>
-                    <strong class="lens-node__title">Shelf &amp; Pulse</strong>
-                    <span class="lens-node__sub">Competitor insights</span>
-                  </div>
-                </div>
-
-                <div class="lens-stats">
-                  <div class="lens-stat">
-                    <span class="lens-stat__k mono">Territory Footprint</span>
-                    <strong class="lens-stat__v tnum">~300 Distinct Outlets</strong>
-                  </div>
-                  <div class="lens-stat">
-                    <span class="lens-stat__k mono">Channels Covered</span>
-                    <strong class="lens-stat__v">GT · Supermarkets · Distributors</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Panel 1: Campus Commerce (Bloom) -->
-              <div class="lens-view" id="lensPanel1" role="tabpanel" aria-labelledby="perspectiveTab1" data-lens-panel="1" hidden>
-                <div class="lens-flow" aria-hidden="true">
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">01</span>
-                    <strong class="lens-node__title">Brand &amp; Concept</strong>
-                    <span class="lens-node__sub">Bloom · BrandSell</span>
-                  </div>
-                  <span class="lens-arrow">→</span>
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">02</span>
-                    <strong class="lens-node__title">Custom Sourcing</strong>
-                    <span class="lens-node__sub">Notebooks &amp; seed pens</span>
-                  </div>
-                  <span class="lens-arrow">→</span>
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">03</span>
-                    <strong class="lens-node__title">Client Delivery</strong>
-                    <span class="lens-node__sub">Vision NXT 2026</span>
-                  </div>
-                </div>
-
-                <div class="lens-stats">
-                  <div class="lens-stat">
-                    <span class="lens-stat__k mono">Bloom · BrandSell</span>
-                    <strong class="lens-stat__v tnum">~₹60,000 Revenue</strong>
-                  </div>
-                  <div class="lens-stat">
-                    <span class="lens-stat__k mono">Institutional Order</span>
-                    <strong class="lens-stat__v">LPU Vision NXT 2026</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Panel 2: Analytical Systems -->
-              <div class="lens-view" id="lensPanel2" role="tabpanel" aria-labelledby="perspectiveTab2" data-lens-panel="2" hidden>
-                <div class="lens-flow" aria-hidden="true">
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">01</span>
-                    <strong class="lens-node__title">BTech CSE '24</strong>
-                    <span class="lens-node__sub">Structured logic &amp; SQL</span>
-                  </div>
-                  <span class="lens-arrow">→</span>
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">02</span>
-                    <strong class="lens-node__title">Excel · Pandas · BI</strong>
-                    <span class="lens-node__sub">Analytical tooling</span>
-                  </div>
-                  <span class="lens-arrow">→</span>
-                  <div class="lens-node">
-                    <span class="lens-node__step mono">03</span>
-                    <strong class="lens-node__title">MBA Operations</strong>
-                    <span class="lens-node__sub">2026–2028 · LPU</span>
-                  </div>
-                </div>
-
-                <div class="lens-stats">
-                  <div class="lens-stat">
-                    <span class="lens-stat__k mono">Certifications</span>
-                    <strong class="lens-stat__v">Python &amp; Pandas · EY AI</strong>
-                  </div>
-                  <div class="lens-stat">
-                    <span class="lens-stat__k mono">Decision Focus</span>
-                    <strong class="lens-stat__v">Targets, Stock &amp; Route Clarity</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="perspective-tabs" role="tablist" aria-label="Core professional perspectives">
-              <button class="perspective-tab is-active" id="perspectiveTab0" type="button" role="tab" aria-selected="true" aria-controls="lensPanel0" data-perspective="0">
-                <span>Distribution</span>
-                <span aria-hidden="true">01</span>
-              </button>
-              <button class="perspective-tab" id="perspectiveTab1" type="button" role="tab" aria-selected="false" aria-controls="lensPanel1" data-perspective="1">
-                <span>Commerce</span>
-                <span aria-hidden="true">02</span>
-              </button>
-              <button class="perspective-tab" id="perspectiveTab2" type="button" role="tab" aria-selected="false" aria-controls="lensPanel2" data-perspective="2">
-                <span>Systems</span>
-                <span aria-hidden="true">03</span>
-              </button>
-            </div>
-
-            <div class="perspective-copy" id="perspectiveCopy" aria-live="polite">
-              <h3 class="perspective-copy__title" id="perspectiveTitle">Disciplined territory execution.</h3>
-              <p class="perspective-copy__text" id="perspectiveText">Structured route planning across six beats and ~300 outlets—keeping replenishment timely, shelf visibility consistent, and daily targets tracked.</p>
-            </div>
-          </div>
-
-          <!-- Right: Editorial Headline & Expandable How-I-Work Accordion -->
-          <div class="approach__body rv" style="--d:90ms">
-            <h2 class="section__title approach__title" id="approachHeading">Grounded in execution.<br /><em>Built to scale cleanly.</em></h2>
-            <p class="approach__lead">Bridging frontline retail cadence and campus commercial delivery with structured analytical foundations.</p>
-
-            <div class="accordion" id="approachAccordion">
-              <div class="acc-item is-open" data-acc-index="0">
-                <button class="acc-trigger" type="button" aria-expanded="true">
-                  <span class="acc-trigger__num mono">01</span>
-                  <span class="acc-trigger__label">Field cadence &amp; shelf availability</span>
-                  <span class="acc-trigger__icon" aria-hidden="true"></span>
-                </button>
-                <div class="acc-panel">
-                  <p>In high-frequency FMCG trade, availability wins before marketing does. Working the Andheri–Bandra corridor meant maintaining predictable beat rhythms across ~50 stores a day—balancing primary distributor stock, secondary order booking, and competitor pulse feedback.</p>
-                  <div class="acc-tags">
-                    <span>Beat discipline</span><span>Secondary sales</span><span>Retailer onboarding</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="acc-item" data-acc-index="1">
-                <button class="acc-trigger" type="button" aria-expanded="false">
-                  <span class="acc-trigger__num mono">02</span>
-                  <span class="acc-trigger__label">Campus commerce &amp; fulfillment</span>
-                  <span class="acc-trigger__icon" aria-hidden="true"></span>
-                </button>
-                <div class="acc-panel" hidden>
-                  <p>Building Bloom under LPU's BrandSell initiative taught end-to-end commercial ownership: scoping product specifications, coordinating production of customised notebooks and seed pens, pricing orders cleanly, and delivering on deadline for Vision NXT 2026.</p>
-                  <div class="acc-tags">
-                    <span>Vendor coordination</span><span>Order fulfillment</span><span>Client delivery</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="acc-item" data-acc-index="2">
-                <button class="acc-trigger" type="button" aria-expanded="false">
-                  <span class="acc-trigger__num mono">03</span>
-                  <span class="acc-trigger__label">Structured operational tooling</span>
-                  <span class="acc-trigger__icon" aria-hidden="true"></span>
-                </button>
-                <div class="acc-panel" hidden>
-                  <p>A 2024 Computer Science degree paired with an ongoing MBA in Operations keeps problem-solving concrete—using foundational SQL, Excel, Power BI, and modern spreadsheet workflows to organize sales tracking and inventory visibility.</p>
-                  <div class="acc-tags">
-                    <span>Microsoft Excel</span><span>SQL</span><span>Power BI (foundational)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ Experience & Chronology ============ -->
-    <section id="experience" class="story" aria-labelledby="storyTitle" style="--n:3">
-      <div class="story__track">
-        <div class="story__pin">
-          <div class="shell story__stage">
-            <!-- Left Sticky Chronology Controller -->
-            <div class="story__clock">
-              <div class="story__caption">
-                <div class="chrono__top">
-                  <span class="chrono__status">TRACK RECORD · CHRONOLOGY</span>
-                  <span class="chrono__rate mono">2024 — 2026</span>
-                </div>
-                <p class="eyebrow">02 / Experience &amp; Chronology</p>
-                <h2 class="story__h" id="storyTitle">Experience <em>in sequence.</em></h2>
-                <p class="story__sub">Campus commerce, FMCG retail distribution, and technical-operations academic foundations.</p>
-              </div>
-
-              <div class="chrono">
-                <div class="chrono__dial-circle" id="chronoDial" role="slider" tabindex="0" aria-label="Interactive timeline dial. Click or drag to jump between chapters." aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" aria-valuetext="2026 — Bloom · BrandSell Initiative">
-                  <canvas class="story__bg chrono__canvas" id="chronoCanvas" aria-hidden="true"></canvas>
-
-                  <div class="chrono__dial-center">
-                    <span class="chrono__medallion-badge mono">CHRONO · <span id="chronoDialIdx">01/03</span></span>
-                    <div class="story__yr" aria-hidden="true">
-                      <span class="dg"><span class="dg__c"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
-                      <span class="dg"><span class="dg__c"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
-                      <span class="dg"><span class="dg__c"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
-                      <span class="dg"><span class="dg__c"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
-                    </div>
-                    <p class="story__when" id="storyWhen">BrandSell · Vision NXT 2026</p>
-                  </div>
-                </div>
-
-                <!-- Interactive Era Quick-Pills (3 entries on desktop & mobile) -->
-                <div class="chrono__pills" role="tablist" aria-label="Experience quick jump">
-                  <button class="chrono__pill on" data-era="0" type="button" role="tab" aria-selected="true" aria-label="Jump to Bloom chapter">
-                    <span class="chrono__pill-yr">'26</span>
-                    <span class="chrono__pill-txt">Bloom</span>
-                  </button>
-                  <button class="chrono__pill" data-era="1" type="button" role="tab" aria-selected="false" aria-label="Jump to CavinKare chapter">
-                    <span class="chrono__pill-yr">'25</span>
-                    <span class="chrono__pill-txt">CavinKare</span>
-                  </button>
-                  <button class="chrono__pill" data-era="2" type="button" role="tab" aria-selected="false" aria-label="Jump to BTech CS & MBA chapter">
-                    <span class="chrono__pill-yr">'24</span>
-                    <span class="chrono__pill-txt">LPU</span>
-                  </button>
-                </div>
-
-                <!-- Active Chapter Card + Unified Progress Track -->
-                <div class="chrono__era" id="chronoEra">
-                  <div class="chrono__era-head">
-                    <span class="chrono__era-tag mono">Active Entry</span>
-                    <span class="chrono__era-idx tnum"><span id="storyCount">01</span> / 03</span>
-                  </div>
-                  <strong class="chrono__era-title" id="chronoEraTitle">Bloom · BrandSell Initiative</strong>
-                  <div class="chrono__era-foot" aria-hidden="true">
-                    <i class="story__bar"><b id="storyBarFill"></b></i>
-                    <span class="chrono__scroll-tip mono">Scroll or select era</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right Scrolling Timeline Chapters -->
-            <div class="story__line">
-              <span class="story__rail" aria-hidden="true"></span>
-              <span class="story__ttrack" aria-hidden="true"><span class="story__tail" id="storyTail"></span></span>
-              <span class="story__dtrack" aria-hidden="true"><span class="story__dot" id="storyDot"></span></span>
-
-              <ol class="story__list" id="storyList">
-                <!-- Chapter 0: Bloom -->
-                <li class="ch ch--now on spotlight-card" id="ch-0" data-era="0" data-y="2026" data-when="BrandSell · Vision NXT 2026" data-title="Bloom · BrandSell Initiative">
-                  <div class="ch__top">
-                    <span class="badge">College Venture</span>
-                    <p class="ch__date mono">BrandSell Initiative · 2026</p>
-                  </div>
-                  <h3 class="ch__t">Bloom</h3>
-                  <p class="ch__org">College brand under the BrandSell initiative · Lovely Professional University</p>
-                  <div class="ch__metrics">
-                    <div class="metric-box">
-                      <strong class="tnum">~₹60,000</strong>
-                      <span>Revenue generated</span>
-                    </div>
-                    <div class="metric-box">
-                      <strong>Vision NXT 2026</strong>
-                      <span>LPU conference order</span>
-                    </div>
-                    <div class="metric-box">
-                      <strong>Customised Kit</strong>
-                      <span>Notebooks &amp; seed pens</span>
-                    </div>
-                  </div>
-                  <ul class="ch__b">
-                    <li>Built and operated Bloom under LPU's BrandSell initiative, generating approximately ₹60,000 in revenue.</li>
-                    <li>Fulfilled an institutional order of customised notebooks and seed pens for LPU's Vision NXT 2026 conference.</li>
-                  </ul>
-                </li>
-
-                <!-- Chapter 1: CavinKare -->
-                <li class="ch spotlight-card" id="ch-1" data-era="1" data-y="2025" data-when="Oct 2025 — Feb 2026" data-title="Sales Representative · CavinKare">
-                  <div class="ch__top">
-                    <span class="badge">FMCG Distribution</span>
-                    <p class="ch__date mono">Oct 2025 — Feb 2026</p>
-                  </div>
-                  <h3 class="ch__t">Sales Representative</h3>
-                  <p class="ch__org">CavinKare · Third-party payroll · Andheri–Bandra corridor, Mumbai</p>
-                  <div class="ch__metrics">
-                    <div class="metric-box">
-                      <strong class="tnum">~50</strong>
-                      <span>Outlets daily</span>
-                    </div>
-                    <div class="metric-box">
-                      <strong class="tnum">6 Beats</strong>
-                      <span>~300 distinct outlets</span>
-                    </div>
-                    <div class="metric-box metric-box--beat" aria-hidden="true">
-                      <svg class="beat-svg" viewBox="0 0 180 34" fill="none">
-                        <path class="beat-svg__track" d="M12 20 C 38 6, 58 28, 90 16 S 142 8, 168 20" />
-                        <path class="beat-svg__pulse" d="M12 20 C 38 6, 58 28, 90 16 S 142 8, 168 20" />
-                        <circle class="beat-svg__node" cx="12" cy="20" r="3" />
-                        <circle class="beat-svg__node" cx="43" cy="14" r="3" />
-                        <circle class="beat-svg__node" cx="74" cy="21" r="3" />
-                        <circle class="beat-svg__node" cx="106" cy="14" r="3" />
-                        <circle class="beat-svg__node" cx="137" cy="12" r="3" />
-                        <circle class="beat-svg__node" cx="168" cy="20" r="3" />
-                      </svg>
-                      <span>6-beat route cycle</span>
-                    </div>
-                  </div>
-                  <ul class="ch__b">
-                    <li>Covered approximately 50 outlets daily across six beats in a territory of roughly 300 distinct retail accounts.</li>
-                    <li>Serviced general trade outlets, supermarkets, and local distributors across the assigned Mumbai territory.</li>
-                    <li>Supported primary and secondary sales, order booking, and regular outlet replenishment.</li>
-                    <li>Prospected and onboarded new retail accounts while refining beat routes to expand reach and shelf visibility.</li>
-                    <li>Tracked performance against sales targets and reported market feedback and competitor insights for territory decisions.</li>
-                  </ul>
-                </li>
-
-                <!-- Chapter 2: Education Foundation -->
-                <li class="ch spotlight-card" id="ch-2" data-era="2" data-y="2024" data-when="Graduated 2024 · MBA 2026–2028" data-title="BTech CSE &amp; MBA Operations · LPU">
-                  <div class="ch__top">
-                    <span class="badge">Education</span>
-                    <p class="ch__date mono">2024 → 2026–2028</p>
-                  </div>
-                  <h3 class="ch__t">BTech Computer Science → MBA, Operations</h3>
-                  <p class="ch__org">Lovely Professional University</p>
-                  <div class="ch__metrics">
-                    <div class="metric-box">
-                      <strong class="tnum">2026–2028</strong>
-                      <span>MBA, Operations (Pursuing)</span>
-                    </div>
-                    <div class="metric-box">
-                      <strong class="tnum">2024</strong>
-                      <span>BTech CSE (Completed)</span>
-                    </div>
-                    <div class="metric-box">
-                      <strong>Data Tooling</strong>
-                      <span>Excel · SQL · Power BI</span>
-                    </div>
-                  </div>
-                  <ul class="ch__b">
-                    <li>Graduated in 2024 with a Bachelor of Technology (BTech) in Computer Science Engineering.</li>
-                    <li>Currently pursuing a Master of Business Administration (MBA) in Operations (2026–2028).</li>
-                    <li>Building foundational proficiency in Excel, SQL, Python (Pandas), and Power BI alongside hands-on sales and operations experience.</li>
-                  </ul>
-                </li>
-              </ol>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ Credentials: Skills, Education, Certifications & Interests ============ -->
-    <section id="credentials" class="section section--tinted" aria-labelledby="credentialsHeading">
-      <div class="shell">
-        <div class="section__head rv">
+    <!-- ============ 02 // SELECTED CASE STUDIES (CLEAR AT-A-GLANCE PROOF) ============ -->
+    <section id="work" class="section" aria-labelledby="workHeading">
+      <div class="container">
+        <div class="sec-head">
           <div>
-            <p class="eyebrow">03 / Capabilities &amp; Background</p>
-            <h2 class="section__title" id="credentialsHeading">Skills, education &amp; <em>certifications.</em></h2>
+            <span class="mono section-kicker">SELECTED PROOF // CLICK ANY CARD FOR FULL DECISION LOG</span>
+            <h2 id="workHeading">What I delivered</h2>
+            <p class="sec-sub">Clear outcomes across territory operations, campus product launches, and data systems.</p>
+          </div>
+
+          <div class="filter-chips" role="tablist" aria-label="Filter case studies">
+            <button class="fchip active" id="workTab0" type="button" role="tab" aria-selected="true" aria-controls="workGrid" data-work-filter="all">All (4)</button>
+            <button class="fchip" id="workTab1" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="distribution">Operations</button>
+            <button class="fchip" id="workTab2" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="venture">Product Launch</button>
+            <button class="fchip" id="workTab3" type="button" role="tab" aria-selected="false" aria-controls="workGrid" data-work-filter="systems">Data &amp; Trajectory</button>
           </div>
         </div>
 
-        <!-- Interactive Skills Block -->
-        <div class="panel skills-panel spotlight-card rv">
-          <div class="skills-panel__top">
-            <div>
-              <h3 class="panel__title">Skills &amp; Competencies</h3>
-              <p class="panel__sub" id="skillContext" role="status" aria-live="polite">Select a category or click any skill to inspect its practical context.</p>
+        <div class="portfolio-grid" id="workGrid" role="tabpanel" aria-labelledby="workTab0">
+          <!-- Case 01: CavinKare -->
+          <article class="case-card" data-case="cavinkare" data-domain="distribution">
+            <div class="case-visual case-visual--emerald">
+              <div class="case-top mono">
+                <span>01 · FIELD OPERATIONS</span>
+                <span>OCT 2025 – FEB 2026</span>
+              </div>
+
+              <!-- Instant At-a-Glance Visual Diagram -->
+              <div class="flow-diagram" aria-hidden="true">
+                <div class="fd-node fd-node--dark">
+                  <span class="mono">ORIGIN</span>
+                  <strong>Distributors</strong>
+                </div>
+                <span class="fd-link">→</span>
+                <div class="fd-stack">
+                  <div class="fd-pill is-hot"><span class="mono">6 BEATS</span><strong>~50 stores/day</strong></div>
+                  <div class="fd-pill"><span class="mono">MIX</span><strong>Kiranas + Supermarkets</strong></div>
+                </div>
+                <span class="fd-link">→</span>
+                <div class="fd-node fd-node--light">
+                  <strong>~300</strong>
+                  <span class="mono">OUTLETS</span>
+                </div>
+              </div>
+
+              <div class="case-callout">
+                <strong>CavinKare — Andheri–Bandra 6-Beat Territory</strong>
+                <p>Managed daily billing, outlet replenishment, new account onboarding, and competitor tracking across Mumbai retail stores.</p>
+              </div>
             </div>
-            <div class="filter-bar filter-bar--compact" data-sliding-bar role="tablist" aria-label="Filter skills by group" aria-controls="skillsGroups">
-              <span class="filter-bar__pill" aria-hidden="true"></span>
-              <button class="filter-btn active" type="button" role="tab" aria-selected="true" data-skill-filter="all">All</button>
-              <button class="filter-btn" type="button" role="tab" aria-selected="false" data-skill-filter="tools">Tools</button>
-              <button class="filter-btn" type="button" role="tab" aria-selected="false" data-skill-filter="operations">Operations</button>
-              <button class="filter-btn" type="button" role="tab" aria-selected="false" data-skill-filter="sales">Sales</button>
-              <button class="filter-btn" type="button" role="tab" aria-selected="false" data-skill-filter="business">Business</button>
+
+            <div class="case-foot">
+              <div class="case-kpis mono">
+                <span><strong>~300</strong> Stores</span>
+                <span><strong>~50/day</strong> Visits</span>
+                <span><strong>6</strong> Beats</span>
+              </div>
+              <button class="case-btn" type="button" data-open-case="cavinkare">Read Case →</button>
             </div>
+          </article>
+
+          <!-- Case 02: Bloom -->
+          <article class="case-card" data-case="bloom" data-domain="venture">
+            <div class="case-visual case-visual--sage">
+              <div class="case-top case-top--light mono">
+                <span>02 · PRODUCT &amp; PROCUREMENT</span>
+                <span>VISION NXT 2026</span>
+              </div>
+
+              <div class="order-preview" aria-hidden="true">
+                <div class="op-col">
+                  <span class="mono op-label">CUSTOM BUNDLE</span>
+                  <div class="op-item"><strong>Notebooks</strong><span>Event Spec</span></div>
+                  <div class="op-item"><strong>Seed Pens</strong><span>Eco Branded</span></div>
+                </div>
+                <span class="op-arrow">→</span>
+                <div class="op-outcome">
+                  <span class="mono">LEAD NEGOTIATOR</span>
+                  <strong>~₹60,000</strong>
+                  <span>4-Member Team · Terms Locked</span>
+                </div>
+              </div>
+
+              <div class="case-callout case-callout--light">
+                <strong>Bloom — BrandSell Institutional Order</strong>
+                <p>Co-operated campus brand delivering customised conference merchandise under strict delivery timelines and supplier terms.</p>
+              </div>
+            </div>
+
+            <div class="case-foot">
+              <div class="case-kpis mono">
+                <span><strong>~₹60,000</strong> Sales</span>
+                <span><strong>4</strong> Team</span>
+                <span><strong>2</strong> SKUs</span>
+              </div>
+              <button class="case-btn" type="button" data-open-case="bloom">Read Case →</button>
+            </div>
+          </article>
+
+          <!-- Case 03: Analytics & Systems Stack -->
+          <article class="case-card" data-case="analytics" data-domain="systems">
+            <div class="case-visual case-visual--steel">
+              <div class="case-top case-top--light mono">
+                <span>03 · ANALYTICS &amp; ERP</span>
+                <span>VERIFIED CERTS</span>
+              </div>
+
+              <div class="stack-diagram" aria-hidden="true">
+                <div class="sd-row">
+                  <span class="mono sd-tag">ERP</span>
+                  <strong>SAP Business One</strong>
+                  <span class="mono sd-meta">Prod &amp; Logistics ’26</span>
+                </div>
+                <div class="sd-row is-hot">
+                  <span class="mono sd-tag">DATA</span>
+                  <strong>SQL + Python Pandas</strong>
+                  <span class="mono sd-meta">13h 32m · BTech CSE</span>
+                </div>
+                <div class="sd-row">
+                  <span class="mono sd-tag">BI + AI</span>
+                  <strong>Excel · EY AI · Power BI</strong>
+                  <span class="mono sd-meta">Certified Stack</span>
+                </div>
+              </div>
+
+              <div class="case-callout case-callout--light">
+                <strong>Operational Analytics &amp; ERP Workflow Stack</strong>
+                <p>Connecting structured database querying and Python dataframe analysis with supply chain ERP literacy and AI spreadsheets.</p>
+              </div>
+            </div>
+
+            <div class="case-foot">
+              <div class="case-kpis mono">
+                <span><strong>SAP B1</strong> Certified</span>
+                <span><strong>13h 32m</strong> Pandas</span>
+                <span><strong>2</strong> EY AI Certs</span>
+              </div>
+              <button class="case-btn" type="button" data-open-case="analytics">Read Case →</button>
+            </div>
+          </article>
+
+          <!-- Case 04: Engineering to MBA Ops Progression -->
+          <article class="case-card" data-case="lpu" data-domain="systems">
+            <div class="case-visual case-visual--dark">
+              <div class="case-top mono">
+                <span>04 · CAREER TRAJECTORY</span>
+                <span>2024 – 2028</span>
+              </div>
+
+              <div class="path-diagram" aria-hidden="true">
+                <div class="pd-step">
+                  <span class="mono">2024</span>
+                  <strong>BTech CSE</strong>
+                  <span>Engineering &amp; SQL</span>
+                </div>
+                <div class="pd-step is-red">
+                  <span class="mono">2025–26</span>
+                  <strong>Field + Brand</strong>
+                  <span>CavinKare &amp; Bloom</span>
+                </div>
+                <div class="pd-step is-white">
+                  <span class="mono">2026–28</span>
+                  <strong>MBA Operations</strong>
+                  <span>Lovely Professional Univ.</span>
+                </div>
+              </div>
+
+              <div class="case-callout">
+                <strong>BTech CSE ('24) → MBA Operations ('28)</strong>
+                <p>Built an intentional bridge from technical software foundations directly into quota-carrying retail and venture operations.</p>
+              </div>
+            </div>
+
+            <div class="case-foot">
+              <div class="case-kpis mono">
+                <span><strong>'24</strong> CSE Grad</span>
+                <span><strong>Field</strong> Tested</span>
+                <span><strong>'28</strong> MBA Ops</span>
+              </div>
+              <button class="case-btn" type="button" data-open-case="lpu">Read Case →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 // SIMPLE INTERACTIVE ROUTE & TERMS EXPLORER ============ -->
+    <section id="lab" class="section section--gray" aria-labelledby="labHeading">
+      <div class="container">
+        <div class="lab-head">
+          <div>
+            <span class="mono section-kicker">INTERACTIVE PREVIEW // SEE HOW FIELD WORK OPERATES</span>
+            <h2 id="labHeading">Inspect the route cadence or vendor negotiation</h2>
           </div>
 
-          <div class="skills-groups" id="skillsGroups">
-            <div class="skill-group" data-skill-group="tools">
-              <span class="skill-group__label mono">Tools</span>
-              <div class="chip-row">
-                <button class="skill-chip" type="button" data-note="Foundational spreadsheet modeling and operational tracking, complemented by EY's AI in Spreadsheets certification.">Microsoft Excel</button>
-                <button class="skill-chip" type="button" data-note="Foundational querying skill backed by a BTech in Computer Science Engineering.">SQL</button>
-                <button class="skill-chip" type="button" data-note="Completed LinkedIn Learning's Data Analysis with Python and Pandas course (13h 32m, Dec 2026).">Python &amp; Pandas</button>
-                <button class="skill-chip" type="button" data-note="Foundational reporting and data visualization capability.">Power BI (foundational)</button>
-                <button class="skill-chip" type="button" data-note="Day-to-day reporting, documentation, and commercial planning.">MS Office</button>
-              </div>
-            </div>
-
-            <div class="skill-group" data-skill-group="operations">
-              <span class="skill-group__label mono">Operations</span>
-              <div class="chip-row">
-                <button class="skill-chip" type="button" data-note="Managed outlet replenishment across general trade stores, supermarkets, and distributors at CavinKare.">Inventory replenishment</button>
-                <button class="skill-chip" type="button" data-note="Planned routes across 6 beats (~50 outlets daily in a ~300-outlet territory) at CavinKare.">Route planning</button>
-                <button class="skill-chip" type="button" data-note="Covered general trade outlets, supermarkets, and local distributors in the Andheri–Bandra corridor.">Retail distribution</button>
-                <button class="skill-chip" type="button" data-note="Handled order booking at CavinKare and fulfilled customised conference merchandise orders for Bloom.">Order management</button>
-              </div>
-            </div>
-
-            <div class="skill-group" data-skill-group="sales">
-              <span class="skill-group__label mono">Sales</span>
-              <div class="chip-row">
-                <button class="skill-chip" type="button" data-note="Daily frontline coverage supporting primary and secondary sales at CavinKare.">Field sales</button>
-                <button class="skill-chip" type="button" data-note="Owned coverage and sales targets across roughly 300 distinct outlets in Andheri–Bandra.">Territory management</button>
-                <button class="skill-chip" type="button" data-note="Prospected and onboarded new retail accounts across general trade and supermarket channels at CavinKare.">Lead generation</button>
-                <button class="skill-chip" type="button" data-note="Built and maintained relationships with retailers, distributors, and institutional conference buyers.">Client relationships</button>
-              </div>
-            </div>
-
-            <div class="skill-group" data-skill-group="business">
-              <span class="skill-group__label mono">Business</span>
-              <div class="chip-row">
-                <button class="skill-chip" type="button" data-note="Expanded retail reach across six Mumbai beats at CavinKare and positioned Bloom for campus orders.">Go-to-market planning</button>
-                <button class="skill-chip" type="button" data-note="Structured kit pricing for Bloom's Vision NXT 2026 fulfillment alongside competitive shelf monitoring at CavinKare.">Pricing</button>
-                <button class="skill-chip" type="button" data-note="Reported market feedback and competitor insights to inform territory decisions at CavinKare.">Market feedback</button>
-                <button class="skill-chip" type="button" data-note="Coordinated with general trade retailers, distributors, suppliers, and institutional conference buyers.">Stakeholder communication</button>
-              </div>
-            </div>
+          <div class="filter-chips" role="tablist" aria-label="Choose interactive preview">
+            <button class="fchip active" id="labTab0" type="button" role="tab" aria-selected="true" aria-controls="labDispatch" data-lab-mode="dispatch">01 · Mumbai 6-Beat Route Map</button>
+            <button class="fchip" id="labTab1" type="button" role="tab" aria-selected="false" aria-controls="labNegotiation" data-lab-mode="negotiation">02 · Bloom Pricing Terms</button>
           </div>
         </div>
 
-        <!-- Education & Certifications Grid -->
-        <div class="cred-grid">
-          <div class="panel spotlight-card rv edu-panel">
-            <div class="edu-panel__head">
-              <h3 class="panel__title">Education</h3>
-              <span class="mono edu-panel__uni">LPU · Phagwara</span>
-            </div>
+        <!-- Mode 1: CavinKare Visual Route Map -->
+        <div class="lab-panel" id="labDispatch" role="tabpanel" aria-labelledby="labTab0">
+          <div class="lab-grid">
+            <div class="lab-controls">
+              <p class="lab-explain">Click any beat below to see how distributor stock reaches ~300 outlets at ~50 stores per day across Andheri–Bandra.</p>
 
-            <div class="edu-timeline">
-              <div class="edu-item edu-item--active">
-                <span class="edu-item__marker" aria-hidden="true"></span>
-                <div class="edu-item__top">
-                  <span class="edu-badge edu-badge--live">
-                    <span class="status-pill__dot" aria-hidden="true"></span>
-                    Pursuing
-                  </span>
-                  <span class="mono cred-item__date">2026 – 2028</span>
-                </div>
-                <h4 class="edu-item__title">Master of Business Administration (MBA), Operations</h4>
-                <p class="cred-item__org">Lovely Professional University</p>
-                <div class="edu-tags">
-                  <span class="edu-tag">Operations</span>
-                  <span class="edu-tag">BrandSell · Bloom</span>
-                </div>
-              </div>
-
-              <div class="edu-item">
-                <span class="edu-item__marker" aria-hidden="true"></span>
-                <div class="edu-item__top">
-                  <span class="edu-badge">Completed</span>
-                  <span class="mono cred-item__date">Graduated 2024</span>
-                </div>
-                <h4 class="edu-item__title">Bachelor of Technology (BTech), Computer Science Engineering</h4>
-                <p class="cred-item__org">Lovely Professional University</p>
-                <div class="edu-tags">
-                  <span class="edu-tag">Computer Science</span>
-                  <span class="edu-tag">Excel · SQL · Power BI</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="edu-bridge">
-              <span class="mono edu-bridge__k">Academic Path</span>
-              <p class="edu-bridge__v">Combining engineering foundations (BTech CS) with operations and business management (MBA Operations).</p>
-            </div>
-          </div>
-
-          <div class="panel spotlight-card rv" style="--d:90ms">
-            <div class="edu-panel__head">
-              <h3 class="panel__title">Certifications</h3>
-              <span class="mono edu-panel__uni">Verified Credentials</span>
-            </div>
-            <div class="stack-list">
-              <div class="cred-item">
-                <div class="cred-item__head">
-                  <h4>Data Analysis with Python and Pandas</h4>
-                  <span class="mono cred-item__date">Dec 2026</span>
-                </div>
-                <p class="cred-item__org">LinkedIn Learning · 13h 32m</p>
-                <a class="cert-copy" href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer" aria-label="Verify Data Analysis with Python and Pandas certificate on LinkedIn">
-                  <span class="mono">Verify on LinkedIn</span>
-                  <span class="cert-copy__arr" aria-hidden="true">↗</span>
-                </a>
-              </div>
-
-              <div class="cred-item">
-                <div class="cred-item__head">
-                  <h4>Agentic AI</h4>
-                  <span class="mono cred-item__date">Nov 2026</span>
-                </div>
-                <p class="cred-item__org">Ernst &amp; Young Associates LLP</p>
-                <button class="cert-copy" type="button" data-copy="LE5RK2AIQXFP6" data-copy-label="Certificate ID" aria-label="Copy certificate ID LE5RK2AIQXFP6" title="Copy certificate ID">
-                  <span class="mono">Cert. No. LE5RK2AIQXFP6</span>
-                  <span class="copy-ico" aria-hidden="true">
-                    <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  </span>
+              <div class="lab-beat-matrix" role="group" aria-label="Select Mumbai beat">
+                <button class="lab-beat active" type="button" data-lab-beat="0">
+                  <span class="mono">B01</span>
+                  <strong>General Trade</strong>
+                </button>
+                <button class="lab-beat" type="button" data-lab-beat="1">
+                  <span class="mono">B02</span>
+                  <strong>Supermarkets</strong>
+                </button>
+                <button class="lab-beat" type="button" data-lab-beat="2">
+                  <span class="mono">B03</span>
+                  <strong>Distributors</strong>
+                </button>
+                <button class="lab-beat" type="button" data-lab-beat="3">
+                  <span class="mono">B04</span>
+                  <strong>New Accounts</strong>
+                </button>
+                <button class="lab-beat" type="button" data-lab-beat="4">
+                  <span class="mono">B05</span>
+                  <strong>Target Check</strong>
+                </button>
+                <button class="lab-beat" type="button" data-lab-beat="5">
+                  <span class="mono">B06</span>
+                  <strong>Market Intel</strong>
                 </button>
               </div>
 
-              <div class="cred-item">
-                <div class="cred-item__head">
-                  <h4>Social Media Marketing Trends</h4>
-                  <span class="mono cred-item__date">Nov 2026</span>
+              <div class="lab-kpis">
+                <div class="lab-kpi">
+                  <strong id="labBeatMetric">~50 / Day</strong>
+                  <span>Daily Store Visits</span>
                 </div>
-                <p class="cred-item__org">LinkedIn Learning</p>
+                <div class="lab-kpi">
+                  <strong id="labRoleLens">OPS × GTM</strong>
+                  <span id="labBeatFocus">General Trade Orders</span>
+                </div>
               </div>
+            </div>
 
-              <div class="cred-item">
-                <div class="cred-item__head">
-                  <h4>AI in Spreadsheets</h4>
-                  <span class="mono cred-item__date">Oct 2026</span>
-                </div>
-                <p class="cred-item__org">Ernst &amp; Young Associates LLP</p>
-                <button class="cert-copy" type="button" data-copy="YKV48CR8ISLV3" data-copy-label="Certificate ID" aria-label="Copy certificate ID YKV48CR8ISLV3" title="Copy certificate ID">
-                  <span class="mono">Cert. No. YKV48CR8ISLV3</span>
-                  <span class="copy-ico" aria-hidden="true">
-                    <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                  </span>
-                </button>
+            <div class="lab-canvas-stage">
+              <div class="lab-stage-bar mono">
+                <span id="labStageStatus">ACTIVE ROUTE: BEAT 01 // GENERAL TRADE</span>
+                <span>~300 RETAIL OUTLETS</span>
               </div>
+              <canvas id="opsLabCanvas" width="600" height="300" aria-label="Animated Mumbai 6-beat route dispatch diagram"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Interests Strip -->
-        <div class="panel interests-panel spotlight-card rv">
-          <div class="interests-panel__inner">
-            <span class="skill-group__label mono">Interests</span>
-            <div class="chip-row" aria-label="Personal interests">
-              <span class="interest-chip">Business &amp; operations documentaries</span>
-              <span class="interest-chip">Strategy reading (<em>Blue Ocean Strategy</em>, <em>Make Epic Money</em>)</span>
-              <span class="interest-chip">Strategic gaming</span>
-              <span class="interest-chip">Market trend analysis</span>
-              <span class="interest-chip">Music</span>
+        <!-- Mode 2: Bloom Pricing & Supply Negotiation -->
+        <div class="lab-panel" id="labNegotiation" role="tabpanel" aria-labelledby="labTab1" hidden>
+          <div class="lab-grid">
+            <div class="lab-controls">
+              <p class="lab-explain">Slide from Initial Supplier Quote to Final Locked Terms to see how commercial negotiation balanced cost, supply timing, and custom Vision NXT kits.</p>
+
+              <label class="slider-box">
+                <div class="slider-box__head">
+                  <span class="mono">NEGOTIATION STAGE</span>
+                  <strong class="mono" id="leverValLabel">LEAD NEGOTIATOR MODE</strong>
+                </div>
+                <input id="negotiationSlider" type="range" min="1" max="3" value="3" />
+                <div class="slider-scale mono">
+                  <span>1. Initial Quote</span>
+                  <span>2. Volume Terms</span>
+                  <span>3. Locked Delivery</span>
+                </div>
+              </label>
+
+              <div class="lab-kpis">
+                <div class="lab-kpi">
+                  <strong>~₹60,000</strong>
+                  <span>Team Revenue (4 Members)</span>
+                </div>
+                <div class="lab-kpi">
+                  <strong id="bloomTermStatus">Favorable Terms</strong>
+                  <span>Custom Notebooks + Seed Pens</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bloom-terms-panel">
+              <div class="bloom-terms-top">
+                <span class="mono">VISION NXT 2026 ORDER SCORECARD</span>
+                <strong class="bloom-revenue">~₹60,000</strong>
+              </div>
+              <p class="bloom-badge-line" id="bloomLeverBadge">Supply Terms Locked · On-Time Event Drop</p>
+              <div class="term-meters">
+                <div class="term-meter">
+                  <span class="mono">UNIT COST CONTROL</span>
+                  <div class="term-track"><div class="term-bar bloom-bar-init-cost" id="bloomBarCost"></div></div>
+                </div>
+                <div class="term-meter">
+                  <span class="mono">SUPPLY TIMING RELIABILITY</span>
+                  <div class="term-track"><div class="term-bar term-bar--red bloom-bar-init-supply" id="bloomBarSupply"></div></div>
+                </div>
+                <div class="term-meter">
+                  <span class="mono">EVENT ORDER READINESS</span>
+                  <div class="term-track"><div class="term-bar term-bar--green bloom-bar-init-ready" id="bloomBarReady"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 // OPEN CAPABILITIES & VERIFIED CREDENTIALS (ZERO HIDDEN TABS) ============ -->
+    <section id="skills" class="section" aria-labelledby="skillsHeading">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <span class="mono section-kicker">ALL CAPABILITIES AT A GLANCE</span>
+            <h2 id="skillsHeading">Core toolkit &amp; verified certifications</h2>
+            <p class="sec-sub">Everything organized into 3 practical pillars — nothing hidden behind extra clicks.</p>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-top mono">
+              <span>PILLAR 01</span>
+              <span class="red-dot">OPERATIONS</span>
+            </div>
+            <h3>Retail Execution &amp; Supply Flow</h3>
+            <p>Planned 6-beat coverage (~50 visits/day) across ~300 outlets spanning general trade kiranas, supermarkets, and distributors.</p>
+            <ul class="pillar-list">
+              <li>Primary &amp; secondary order booking</li>
+              <li>Store-level SKU replenishment &amp; shelf checks</li>
+              <li>New retail account onboarding</li>
+              <li>SAP Business One (Production &amp; Logistics)</li>
+            </ul>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-top mono">
+              <span>PILLAR 02</span>
+              <span class="red-dot">PRODUCT &amp; GTM</span>
+            </div>
+            <h3>Commercial Launch &amp; Negotiation</h3>
+            <p>Built and ran campus merchandise brand Bloom with a 4-member team, leading pricing and supply terms for LPU Vision NXT 2026 (~₹60,000).</p>
+            <ul class="pillar-list">
+              <li>Vendor rate negotiation &amp; supply terms</li>
+              <li>Custom merchandise spec coordination</li>
+              <li>Daily territory target &amp; feedback loops</li>
+              <li>Competitor pricing &amp; market intel tracking</li>
+            </ul>
+          </div>
+
+          <div class="pillar-card">
+            <div class="pillar-top mono">
+              <span>PILLAR 03</span>
+              <span class="red-dot">DATA &amp; SYSTEMS</span>
+            </div>
+            <h3>SQL, Python &amp; AI Reporting</h3>
+            <p>Technical foundation from BTech CSE ('24) paired with hands-on dataframe analysis and EY-certified AI spreadsheet skills.</p>
+            <ul class="pillar-list">
+              <li>SQL structured querying &amp; data filtering</li>
+              <li>Python &amp; Pandas Data Analysis (13h 32m)</li>
+              <li>Microsoft Excel &amp; EY AI in Spreadsheets</li>
+              <li>EY Agentic AI &amp; Power BI reporting basics</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 7 Hexagonal Verified Credentials -->
+        <div class="shields-strip" aria-label="Verified credentials">
+          <div class="shields-row">
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">JS<i class="red-dot">.</i></span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 8.2l3 3 6.6-6.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <strong>SAP Business One</strong>
+              <span>Prod &amp; Logistics · '26</span>
+            </div>
+
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">JS<i class="red-dot">.</i></span>
+                <span class="sb-mid sb-dot"></span>
+              </div>
+              <strong>Supply Chain &amp; Ops</strong>
+              <span>LinkedIn · '26</span>
+            </div>
+
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">JS<i class="red-dot">.</i></span>
+                <span class="sb-mid">13h</span>
+              </div>
+              <strong>Python &amp; Pandas</strong>
+              <span>Coursework · Dec '26</span>
+            </div>
+
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">EY<i class="red-dot">.</i></span>
+                <span class="sb-mid">AI</span>
+              </div>
+              <strong>Agentic AI</strong>
+              <button class="copy-id-btn mono" type="button" data-copy="LE5RK2AIQXFP6">LE5RK2... ❐</button>
+            </div>
+
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">EY<i class="red-dot">.</i></span>
+                <span class="sb-mid">XL</span>
+              </div>
+              <strong>AI in Spreadsheets</strong>
+              <button class="copy-id-btn mono" type="button" data-copy="YKV48CR8ISLV3">YKV48C... ❐</button>
+            </div>
+
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">LPU<i class="red-dot">.</i></span>
+                <span class="sb-mid">'28</span>
+              </div>
+              <strong>MBA Operations</strong>
+              <span>BTech CSE '24</span>
+            </div>
+
+            <div class="shield-item">
+              <div class="shield-badge">
+                <span class="sb-top">LI<i class="red-dot">.</i></span>
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 11.5l3.5-3.5 3 2.5 4.5-5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <strong>Social Media Trends</strong>
+              <span>Nov '26</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 // CLEAR CONTACT & QUICK FACTS ============ -->
+    <section id="contact" class="prefooter" aria-labelledby="contactHeading">
+      <div class="container">
+        <div class="cta-banner">
+          <h2 id="contactHeading">Let’s build &amp; scale<br />operations together<span class="red-dot">.</span></h2>
+          <p class="sec-sub">Product Management · Operations Management · Supply Chain · Business Analyst</p>
+          <div class="cta-banner__btns">
+            <button class="pill pill--solid pill--lg" type="button" data-open-contact>Send message →</button>
+            <button class="pill pill--outline pill--lg" id="downloadResumeBtn" type="button" data-download-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">
+              Download Resume ↓
+            </button>
+            <button class="pill pill--ghost-link mono" type="button" data-view-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">View PDF ↗</button>
+          </div>
+        </div>
+
+        <div class="inbox-card">
+          <div>
+            <strong>Direct channels</strong>
+            <p>Phagwara, Punjab (Open to relocate across India) · Fast response on email &amp; phone.</p>
+          </div>
+          <div class="inbox-card__actions">
+            <div class="copy-pill">
+              <span class="mono">jayeshsingh9b@gmail.com</span>
+              <button class="copy-icon-btn pill pill--solid pill--xs" type="button" data-copy="jayeshsingh9b@gmail.com">Copy</button>
+            </div>
+            <div class="copy-pill">
+              <span class="mono">+91 8957196321</span>
+              <button class="pill pill--outline pill--xs" type="button" data-copy="+91 8957196321">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-strip" aria-label="Recruiter quick summary">
+          <div class="faq-grid">
+            <div class="faq-item">
+              <strong class="mono">TARGET ROLES</strong>
+              <p>Product Management, Operations, Supply Chain &amp; Business Analyst.</p>
+            </div>
+            <div class="faq-item">
+              <strong class="mono">LOCATION</strong>
+              <p>Phagwara, Punjab · Open to relocate anywhere in India.</p>
+            </div>
+            <div class="faq-item">
+              <strong class="mono">DEGREES</strong>
+              <p>BTech CSE ('24) → MBA Operations ('26–'28 expected), LPU.</p>
+            </div>
+            <div class="faq-item">
+              <strong class="mono">TOOLS</strong>
+              <p>SAP Business One, SQL, Python Pandas, Excel, EY AI &amp; Power BI.</p>
             </div>
           </div>
         </div>
@@ -808,176 +751,175 @@
     </section>
   </main>
 
-  <!-- ============ Contact & Footer ============ -->
-  <footer id="contact" class="footer">
-    <div class="shell">
-      <div class="footer__top rv">
-        <div>
-          <p class="eyebrow">04 / Contact</p>
-          <h2 class="footer__title">Let's <em>connect.</em></h2>
-          <p class="footer__lead">
-            Open to operations, business operations, supply chain, and product roles or internships.
-          </p>
+  <!-- ============ CLEAN GALLERY FOOTER ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__cols">
+        <div class="footer__brand">
+          <span class="wordmark__text">Jayesh Singh<span class="red-dot">.</span></span>
+          <p>Product Management · Operations Management · Analytics.</p>
         </div>
-        <div class="footer__cta">
-          <button class="btn btn--primary magnetic" type="button" data-open-contact>
-            <span>Send a Message</span>
-            <span class="btn__arr" aria-hidden="true">→</span>
-          </button>
-          <button class="btn btn--outline magnetic" id="downloadResumeBtn" type="button" data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">
-            <span>Download Resume</span>
-            <span class="btn__arr btn__arr--down" aria-hidden="true">↓</span>
-          </button>
+        <div class="footer__col">
+          <strong class="mono">PORTFOLIO</strong>
+          <a href="#overview">Overview</a>
+          <a href="#work">Case Studies</a>
+          <a href="#lab">Route &amp; Terms</a>
         </div>
-      </div>
-
-      <div class="contact-grid rv" style="--d:90ms">
-        <div class="contact-card spotlight-card">
-          <div class="contact-card__top">
-            <span class="mono contact-card__k">Email</span>
-            <button class="copy-icon-btn" type="button" data-copy="jayeshsingh9b@gmail.com" data-copy-label="Email" aria-label="Copy email address" title="Copy email">
-              <span class="copy-ico" aria-hidden="true">
-                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-              </span>
-            </button>
-          </div>
-          <a class="contact-card__v" href="mailto:jayeshsingh9b@gmail.com">jayeshsingh9b@gmail.com</a>
-          <span class="contact-card__meta">Direct mail</span>
+        <div class="footer__col">
+          <strong class="mono">CREDENTIALS</strong>
+          <a href="#skills">SAP Business One</a>
+          <a href="#skills">SQL &amp; Python Pandas</a>
+          <a href="#skills">EY AI Certified</a>
         </div>
-
-        <div class="contact-card spotlight-card">
-          <div class="contact-card__top">
-            <span class="mono contact-card__k">Phone</span>
-            <button class="copy-icon-btn" type="button" data-copy="+91 8957196321" data-copy-label="Phone number" aria-label="Copy phone number" title="Copy phone number">
-              <span class="copy-ico" aria-hidden="true">
-                <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-              </span>
-            </button>
-          </div>
-          <a class="contact-card__v tnum" href="tel:+918957196321">+91 8957196321</a>
-          <span class="contact-card__meta">Direct call</span>
-        </div>
-
-        <div class="contact-card spotlight-card">
-          <div class="contact-card__top">
-            <span class="mono contact-card__k">LinkedIn</span>
-            <a class="copy-icon-btn" href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile in new tab" title="Open LinkedIn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
-            </a>
-          </div>
-          <a class="contact-card__v" href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer">linkedin.com/in/jsingh26</a>
-          <span class="contact-card__meta">Profile &amp; updates</span>
-        </div>
-
-        <div class="contact-card spotlight-card">
-          <div class="contact-card__top">
-            <span class="mono contact-card__k">Location</span>
-          </div>
-          <p class="contact-card__v">Phagwara, Punjab, India</p>
-          <span class="contact-card__meta">MBA (Operations) · LPU</span>
+        <div class="footer__col">
+          <strong class="mono">CONNECT</strong>
+          <a href="https://www.linkedin.com/in/jsingh26" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="mailto:jayeshsingh9b@gmail.com">Email</a>
+          <a href="#overview">Top ↑</a>
         </div>
       </div>
-
-      <div class="footer__bottom">
-        <p>© <span id="footerYear">2026</span> Jayesh Singh · <span class="mono footer__place">Phagwara, India</span></p>
-        <a class="text-action" href="#overview">Back to top ↑</a>
+      <div class="footer__bottom mono">
+        <span>© <span id="footerYear">2026</span> JAYESH SINGH</span>
+        <span>INTERESTS: OPS DOCUMENTARIES · STRATEGY · MARKET TRENDS · STRATEGIC GAMING · MUSIC</span>
       </div>
+    </div>
+
+    <div class="footer-kinetic" id="footerKinetic" aria-hidden="true">
+      <span>P</span><span>R</span><span>O</span><span>D</span><span>U</span><span>C</span><span>T</span><span class="fk-dot">·</span><span>O</span><span>P</span><span>S</span><span class="fk-dot">.</span>
     </div>
   </footer>
 
-  <!-- ============ Mobile Navigation Drawer ============ -->
-  <div class="mobile-nav" id="mobileNav" role="dialog" aria-modal="true" aria-label="Navigation menu" hidden>
-    <div class="mobile-nav__panel">
-      <div class="mobile-nav__top">
-        <span class="brand__name">JAYESH SINGH</span>
-        <button class="icon-btn" id="mobileNavClose" type="button" aria-label="Close navigation menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
+  <!-- Mobile Bottom Quick Nav -->
+  <nav class="mobile-dock" aria-label="Mobile quick navigation">
+    <a class="dock-link" href="#overview"><span>Home</span></a>
+    <a class="dock-link" href="#work"><span>Work</span></a>
+    <a class="dock-center" href="#overview" aria-label="Back to top">JS<span class="red-dot">.</span></a>
+    <a class="dock-link" href="#skills"><span>Skills</span></a>
+    <a class="dock-link" href="#contact"><span>Contact</span></a>
+  </nav>
+
+  <!-- Mobile Drawer -->
+  <nav class="drawer" id="mobileNav" aria-label="Mobile navigation" hidden>
+    <div class="drawer__panel">
+      <div class="drawer__head">
+        <span class="wordmark__text">Jayesh Singh<span class="red-dot">.</span></span>
+        <button class="pill pill--outline pill--xs" id="mobileNavClose" type="button" aria-label="Close menu">Close ×</button>
       </div>
-
-      <nav class="mobile-nav__links" aria-label="Mobile navigation">
-        <a href="#overview" data-mobile-link>Overview</a>
-        <a href="#approach" data-mobile-link>Perspective &amp; Approach</a>
-        <a href="#experience" data-mobile-link>Experience &amp; Chronology</a>
-        <a href="#credentials" data-mobile-link>Skills &amp; Credentials</a>
-        <a href="#contact" data-mobile-link>Contact</a>
-      </nav>
-
-      <div class="mobile-nav__footer">
-        <span class="mono" id="mobileIstClock">IST (UTC+5:30)</span>
-        <a href="mailto:jayeshsingh9b@gmail.com">jayeshsingh9b@gmail.com</a>
-        <a href="tel:+918957196321">+91 8957196321</a>
-        <button class="btn btn--primary" type="button" data-open-contact>Get in Touch →</button>
+      <a href="#overview">Overview</a>
+      <a href="#work">Case Studies</a>
+      <a href="#lab">Route &amp; Terms</a>
+      <a href="#skills">Capabilities</a>
+      <a href="#contact">Contact</a>
+      <div class="drawer__ctas">
+        <button class="pill pill--solid" type="button" data-download-resume data-resume-fallback="resume/Jayesh_Singh_Resume.pdf">Download Resume ↓</button>
+        <button class="pill pill--outline" type="button" data-open-contact>Send Message →</button>
       </div>
     </div>
-  </div>
+  </nav>
 
-  <!-- ============ Contact Modal ============ -->
-  <dialog class="modal" id="contactModal" aria-labelledby="contactModalTitle">
-    <div class="modal__panel">
-      <div class="modal__head">
-        <div>
-          <p class="eyebrow">Direct Message</p>
-          <h2 id="contactModalTitle">Reach out to Jayesh</h2>
+  <!-- ============ SPLIT CASE STUDY MODAL ============ -->
+  <dialog class="modal modal--split" id="caseModal" aria-labelledby="caseModalTitle">
+    <div class="split-modal">
+      <div class="split-modal__rail">
+        <div class="split-modal__top">
+          <button class="pill pill--outline pill--xs" id="caseModalClose" type="button" aria-label="Close dialog">← Back</button>
+          <div class="split-modal__nav">
+            <button class="pill pill--outline pill--xs" id="casePrevBtn" type="button" aria-label="Previous case study">‹ Prev</button>
+            <span class="mono split-modal__idx" id="caseModalIndex">01 / 04</span>
+            <button class="pill pill--outline pill--xs" id="caseNextBtn" type="button" aria-label="Next case study">Next ›</button>
+          </div>
         </div>
-        <button class="icon-btn" id="contactModalClose" type="button" aria-label="Close contact dialog">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M5 5l14 14M19 5L5 19" />
-          </svg>
-        </button>
+        <span class="mono split-kicker" id="caseModalKicker"></span>
+
+        <h2 id="caseModalTitle"></h2>
+        <div class="modal__metrics" id="caseModalMetrics"></div>
+
+        <div class="modal__sec">
+          <h3 class="mono">CONSTRAINT &amp; SCOPE</h3>
+          <p id="caseModalChallenge"></p>
+        </div>
+
+        <div class="modal__tradeoff">
+          <span class="mono tradeoff-kicker">KEY DECISION &amp; TRADEOFF</span>
+          <p id="caseModalTradeoff"></p>
+        </div>
+
+        <div class="modal__sec">
+          <h3 class="mono">WHAT I DID</h3>
+          <ul id="caseModalProcess"></ul>
+        </div>
+
+        <div class="modal__sec">
+          <h3 class="mono">OUTCOME</h3>
+          <p id="caseModalImpact"></p>
+        </div>
+
+        <div class="modal__tags mono" id="caseModalTags"></div>
+
+        <div class="split-modal__foot">
+          <button class="pill pill--solid" id="caseModalContactBtn" type="button">Discuss This Work →</button>
+        </div>
       </div>
 
-      <form class="contact-form" id="contactForm">
-        <label class="field">
-          <span>Your Name</span>
-          <input id="formName" name="name" type="text" required maxlength="80" placeholder="Name or organization" autocomplete="name" />
-        </label>
-
-        <label class="field">
-          <span>Your Email</span>
-          <input id="formEmail" name="email" type="email" required maxlength="120" placeholder="you@company.com" autocomplete="email" />
-        </label>
-
-        <label class="field">
-          <span>Opportunity Type</span>
-          <select id="formRole" name="role">
-            <option value="Operations">Operations</option>
-            <option value="Business Operations">Business Operations</option>
-            <option value="Supply Chain">Supply Chain</option>
-            <option value="Product">Product</option>
-            <option value="Internship">Internship</option>
-          </select>
-        </label>
-
-        <label class="field">
-          <span>Message</span>
-          <textarea id="formMsg" name="message" rows="3" required maxlength="1500" placeholder="Share role details or a quick note."></textarea>
-        </label>
-
-        <div class="contact-form__foot">
-          <button class="btn btn--outline copy-btn" type="button" data-copy="jayeshsingh9b@gmail.com" data-copy-label="Email" aria-label="Copy email jayeshsingh9b@gmail.com">
-            <span>jayeshsingh9b@gmail.com</span>
-            <span class="copy-ico" aria-hidden="true">
-              <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <svg class="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            </span>
-          </button>
-          <button class="btn btn--primary" type="submit">
-            <span>Open Email Draft</span>
-            <span class="btn__arr" aria-hidden="true">→</span>
-          </button>
+      <div class="split-modal__stage">
+        <div class="browser-bar">
+          <span class="mono browser-url" id="caseModalUrl">CASE 01 // CAVINKARE</span>
         </div>
-      </form>
+        <div class="split-modal__canvas" id="caseModalVisual"></div>
+      </div>
     </div>
   </dialog>
 
-  <!-- ============ Clipboard Toast ============ -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
-    <span id="toastText">Copied to clipboard</span>
+  <!-- Contact Modal -->
+  <dialog class="modal modal--sm" id="contactModal" aria-labelledby="contactModalTitle">
+    <div class="modal__inner">
+      <div class="modal__head">
+        <div>
+          <span class="mono split-kicker">DIRECT INQUIRY</span>
+          <h2 id="contactModalTitle">Connect with Jayesh Singh</h2>
+        </div>
+        <button class="pill pill--outline pill--xs" id="contactModalClose" type="button" aria-label="Close dialog">Close ×</button>
+      </div>
+      <form class="modal__form" id="contactForm">
+        <label class="field">
+          <span class="mono">NAME</span>
+          <input id="formName" name="name" type="text" required placeholder="Hiring Manager / Recruiter" />
+        </label>
+        <label class="field">
+          <span class="mono">EMAIL</span>
+          <input id="formEmail" name="email" type="email" required placeholder="you@company.com" />
+        </label>
+        <label class="field">
+          <span class="mono">TRACK</span>
+          <select id="formRole" name="role">
+            <option value="Product Management">Product Management</option>
+            <option value="Operations Management">Operations Management</option>
+            <option value="Supply Chain & Logistics">Supply Chain &amp; Logistics</option>
+            <option value="Business Analyst">Business Analyst</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="mono">MESSAGE</span>
+          <textarea id="formMsg" name="message" rows="3" required placeholder="Role scope, location, or interview schedule..."></textarea>
+        </label>
+        <div class="modal__foot">
+          <button class="pill pill--solid" type="submit">Prepare Inquiry →</button>
+          <span class="mono modal__hint">jayeshsingh9b@gmail.com</span>
+        </div>
+      </form>
+      <div class="contact-fallback" id="contactDeliveryBar" hidden>
+        <span class="mono contact-fallback__kicker">CHOOSE INSTANT DELIVERY CHANNEL</span>
+        <div class="contact-fallback__actions">
+          <a class="pill pill--solid pill--xs" id="gmailComposeLink" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=jayeshsingh9b@gmail.com" target="_blank" rel="noopener noreferrer">Open Gmail Web ↗</a>
+          <a class="pill pill--outline pill--xs" id="mailtoFallbackLink" href="mailto:jayeshsingh9b@gmail.com">Default Mail App</a>
+          <button class="pill pill--outline pill--xs" id="copyInquiryBtn" type="button">Copy Message</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
   </div>
 
   <script src="script.js"></script>

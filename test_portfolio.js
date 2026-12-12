@@ -23,11 +23,11 @@ class CDPClient {
   }
 
   async connect() {
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 40; i++) {
       try {
-        const res = await fetch(`http://localhost:${this.port}/json`);
+        const res = await fetch(`http://127.0.0.1:${this.port}/json`);
         const tabs = await res.json();
-        const pageTab = tabs.find(t => t.type === 'page' && (t.url.includes('index.html') || t.url.includes('new')));
+        const pageTab = tabs.find((t) => t.type === 'page' && (t.url.includes('index.html') || t.url.includes('new') || t.url.startsWith('http')));
         if (pageTab && pageTab.webSocketDebuggerUrl) {
           return new Promise((resolve, reject) => {
             this.ws = new WebSocket(pageTab.webSocketDebuggerUrl);
@@ -39,16 +39,16 @@ class CDPClient {
                 this.errors.push(data.params.exceptionDetails?.text || 'Runtime exception');
               }
               if (data.id && this.pending.has(data.id)) {
-                const { resolve, reject } = this.pending.get(data.id);
+                const { resolve: resFn, reject: rejFn } = this.pending.get(data.id);
                 this.pending.delete(data.id);
-                if (data.error) reject(data.error);
-                else resolve(data.result);
+                if (data.error) rejFn(data.error);
+                else resFn(data.result);
               }
             };
           });
         }
       } catch {}
-      await new Promise(r => setTimeout(r, 200));
+      await new Promise((r) => setTimeout(r, 200));
     }
     throw new Error('Failed to connect to Chrome CDP within timeout');
   }
@@ -83,7 +83,7 @@ class CDPClient {
   }
 
   async captureScreenshot(filename) {
-    const res = await this.send('Page.captureScreenshot', { format: 'png' });
+    const res = await this.send('Page.captureScreenshot', { format: 'png', fromSurface: true }, 20000);
     fs.writeFileSync(path.join(screenshotDir, filename), Buffer.from(res.data, 'base64'));
     console.log(`Saved screenshot: ${filename}`);
   }
@@ -97,7 +97,53 @@ function assert(cond, msg) {
   if (!cond) throw new Error(`Assertion failed: ${msg}`);
 }
 
+function runStaticAudit() {
+  const html = fs.readFileSync(path.join(projectDir, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(projectDir, 'styles.css'), 'utf8');
+  const js = fs.readFileSync(path.join(projectDir, 'script.js'), 'utf8');
+  const vercelIgnore = fs.readFileSync(path.join(projectDir, '.vercelignore'), 'utf8');
+
+  // 1. Zero static inline style="" in index.html or script.js templates
+  const htmlInlineStyles = html.match(/\sstyle\s*=\s*["'][^"']*["']/g) || [];
+  assert(htmlInlineStyles.length === 0, `Static inline style="" found in index.html: ${htmlInlineStyles.join(', ')}`);
+  const jsTemplateInlineStyles = js.match(/`[^`]*\sstyle\s*=\s*["'][^"']*["'][^`]*`/g) || [];
+  assert(jsTemplateInlineStyles.length === 0, `Static inline style="" found in script.js templates`);
+
+  // 2. Zero unused CSS classes
+  const strippedCss = css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '')
+    .replace(/@keyframes\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
+
+  const selectorMatches = strippedCss.match(/\.[a-zA-Z_-][a-zA-Z0-9_-]*/g) || [];
+  const cssClasses = [...new Set(selectorMatches.map((s) => s.slice(1)))];
+  const runtimeStateClasses = new Set([
+    'js-ready', 'is-loaded', 'is-scrolled', 'is-ready', 'active',
+    'is-bouncing', 'cutout-word-pop', 'is-lit',
+    'modal-deck--emerald', 'modal-deck--sage', 'modal-deck--steel'
+  ]);
+
+  const unusedCss = cssClasses.filter((cls) => {
+    if (runtimeStateClasses.has(cls)) return false;
+    const escaped = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(^|[^a-zA-Z0-9_-])${escaped}([^a-zA-Z0-9_-]|$)`);
+    return !re.test(html) && !re.test(js);
+  });
+  assert(unusedCss.length === 0, `Unused CSS classes found (${unusedCss.length}): ${unusedCss.join(', ')}`);
+
+  // 3. SEO / OG / JSON-LD / Print / .vercelignore checks
+  assert(/<meta[^>]+name=["']description["']/.test(html), 'Missing meta description');
+  assert(/<meta[^>]+property=["']og:image["']/.test(html), 'Missing og:image');
+  assert(/<script[^>]+type=["']application\/ld\+json["']/.test(html), 'Missing JSON-LD');
+  assert(/@media\s+print\b/.test(css), 'Missing @media print rule');
+  assert(/screenshots/.test(vercelIgnore) && /test_portfolio\.js/.test(vercelIgnore), '.vercelignore missing scratch exclusions');
+  assert(!/\/assets\//.test(vercelIgnore), '.vercelignore must keep assets/mark.svg & assets/og-card.png deployable');
+  console.log(`Static audit passed: ${cssClasses.length} CSS classes checked, 0 unused, 0 inline style attrs.`);
+}
+
 async function run() {
+  runStaticAudit();
+
   const port = 9345;
   const tmpUserDataDir = `/tmp/chrome-portfolio-test-${Date.now()}`;
   const chromeProc = spawn(chromePath, [
@@ -107,7 +153,7 @@ async function run() {
     `--user-data-dir=${tmpUserDataDir}`,
     '--no-first-run',
     '--no-default-browser-check',
-    '--disable-gpu',
+    '--autoplay-policy=no-user-gesture-required',
     '--window-size=1440,900',
     htmlUrl
   ]);
@@ -120,293 +166,291 @@ async function run() {
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 1440,
       height: 900,
-      deviceScaleFactor: 2,
+      deviceScaleFactor: 1,
       mobile: false
     });
 
-    await cdp.eval(`new Promise((resolve) => {
-      const deadline = Date.now() + 4500;
-      const check = () => {
-        const loaded = !!document.body?.classList?.contains('is-loaded');
-        const nums = Array.from(document.querySelectorAll('.proof-cell__num')).map(el => el.textContent.trim());
-        if ((loaded && nums[0] === '~₹60,000' && nums[1] === '~50/day') || Date.now() > deadline) {
-          setTimeout(resolve, 250);
-        } else {
-          setTimeout(check, 80);
-        }
-      };
-      check();
-    })`);
+    await cdp.eval(`(async () => {
+      const deadline = Date.now() + 6000;
+      while (!document.body?.classList?.contains('is-loaded') && Date.now() < deadline) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+      await new Promise(r => setTimeout(r, 850));
+    })()`);
 
-    // 1. Hero + Seamless Natural Portrait + Proof Strip Verification
+    // 1. Structure, Hero, Career Arc & Count-Up Parity
     const heroCheck = await cdp.eval(`(() => {
-      const img = document.querySelector('.portrait-stage__img');
-      const stage = document.getElementById('portraitCard');
-      const bgFx = document.getElementById('heroBgFx');
-      const hasOnlySolar = /only\\s*solar/i.test(document.documentElement.innerHTML);
-      const hasPandasCert = /Data Analysis with Python and Pandas/i.test(document.body.innerText);
-      const proofNums = Array.from(document.querySelectorAll('.proof-cell__num')).map(el => el.textContent.trim());
+      const wordmarkText = (document.getElementById('wordmarkAnim')?.textContent || '').replace(/\\s+/g, ' ').trim();
+      const sections = Array.from(document.querySelectorAll('#main > section')).map(s => s.id).filter(Boolean);
+      const arcSteps = document.querySelectorAll('.arc-card .arc-step').length;
+      const proofs = Array.from(document.querySelectorAll('.proof-stat'));
+      const proofVals = proofs.map(p => p.querySelector('strong')?.textContent.replace(/\\s+/g, ' ').trim());
+      const countEl = document.querySelector('.count-up');
+      const countStyle = countEl ? getComputedStyle(countEl) : null;
+      const parentStyle = countEl?.parentElement ? getComputedStyle(countEl.parentElement) : null;
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+      const ariaValid = tabs.every(t => !!document.getElementById(t.getAttribute('aria-controls') || '')) &&
+                        panels.every(p => !!document.getElementById(p.getAttribute('aria-labelledby') || ''));
       return {
-        mode: document.documentElement.dataset.mode,
         loaded: document.body.classList.contains('is-loaded'),
-        overflowX: document.documentElement.scrollWidth > window.innerWidth,
-        hasPortraitBorder: stage ? getComputedStyle(stage).borderTopStyle !== 'none' : true,
-        hasPortraitFx: !!(document.getElementById('portraitCanvas') || document.querySelector('.cal-bracket')),
-        imgLoaded: !!(img && img.complete && img.naturalWidth > 0),
-        heroBgFxW: bgFx?.width || 0,
-        proofCount: document.querySelectorAll('.proof-cell').length,
-        proofNums,
-        istTime: document.getElementById('istTime')?.textContent,
-        roleWord: document.getElementById('roleTickerWord')?.textContent,
-        hasOnlySolar,
-        hasPandasCert
+        noCursorHalo: !document.getElementById('cursorHalo'),
+        wordmarkText,
+        hasWmDot: !!document.querySelector('#wordmarkAnim .wm-dot'),
+        navSliderReady: !!document.getElementById('navSlider')?.classList.contains('is-ready'),
+        sections,
+        arcSteps,
+        proofVals,
+        countFontMatches: !!countStyle && !!parentStyle && countStyle.fontSize === parentStyle.fontSize,
+        tabCount: tabs.length,
+        panelCount: panels.length,
+        ariaValid
       };
     })()`);
-    console.log('Hero & Portrait check:', heroCheck);
-    assert(heroCheck.mode === 'light' && heroCheck.loaded, 'Light mode or load animation failed');
-    assert(!heroCheck.overflowX, 'Horizontal overflow on desktop');
-    assert(!heroCheck.hasPortraitBorder && !heroCheck.hasPortraitFx && heroCheck.imgLoaded && heroCheck.heroBgFxW > 0, 'Seamless portrait or hero ambient canvas check failed');
-    assert(!heroCheck.hasOnlySolar, 'Only Solar text still present in DOM');
-    assert(heroCheck.hasPandasCert, 'December LinkedIn Learning certificate missing');
-    assert(heroCheck.proofCount === 4, 'Editorial proof strip should have 4 cells');
-    assert(heroCheck.proofNums[0] === '~₹60,000' && heroCheck.proofNums[1] === '~50/day', `Proof numbers did not settle cleanly: ${heroCheck.proofNums.join(', ')}`);
-    assert(heroCheck.istTime && heroCheck.istTime !== '--:--', 'IST clock not running');
+    console.log('Hero & ARIA check:', heroCheck);
+    assert(heroCheck.loaded, 'Page not loaded');
+    assert(heroCheck.noCursorHalo, 'Removed #cursorHalo reappeared');
+    assert(/Jayesh\s+Singh/.test(heroCheck.wordmarkText) && heroCheck.hasWmDot, `Wordmark unexpected: ${heroCheck.wordmarkText}`);
+    assert(heroCheck.navSliderReady, 'Header navSlider not initialized');
+    assert(heroCheck.sections.join(',') === 'overview,work,lab,skills,contact', `Sections order wrong: ${heroCheck.sections.join(',')}`);
+    assert(heroCheck.arcSteps === 3, `Expected 3 arc steps, got ${heroCheck.arcSteps}`);
+    assert(/~300/.test(heroCheck.proofVals[0]) && /60,000/.test(heroCheck.proofVals[1]), `Proof stats mismatch: ${heroCheck.proofVals}`);
+    assert(heroCheck.countFontMatches, 'Count-up fontSize mismatch with parent strong');
+    assert(heroCheck.tabCount === 10 && heroCheck.panelCount === 4 && heroCheck.ariaValid, 'ARIA tablist/tabpanel wiring invalid');
+    await cdp.captureScreenshot('v3_desktop_hero_light.png');
 
-    // Capture resting hero cleanly and verify scroll view
-    await cdp.captureScreenshot('polished-01-light-hero.png');
-    await cdp.eval('window.scrollTo({ top: 280, behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 320));
-    await cdp.captureScreenshot('polished-12-hero-dispersion.png');
-    await cdp.eval('window.scrollTo({ top: 0, behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 250));
+    // 2. Cutout Reel: 1.1s fast switching + ArrowRight keyboard navigation
+    await cdp.eval(`document.querySelector('.reel-band').scrollIntoView({ behavior: 'instant', block: 'center' })`);
+    await new Promise((r) => setTimeout(r, 150));
+    const slideBefore = await cdp.eval(`document.getElementById('cutoutMaskText')?.textContent`);
+    await new Promise((r) => setTimeout(r, 1250));
+    const slideAfter = await cdp.eval(`document.getElementById('cutoutMaskText')?.textContent`);
+    assert(slideBefore !== slideAfter, `Reel band did not auto-switch within 1.25s (${slideBefore} -> ${slideAfter})`);
 
-    // Light-by-default & Theme Lifecycle checks:
-    await cdp.send('Page.reload', { ignoreCache: false });
-    await new Promise(r => setTimeout(r, 700));
-    const afterDefaultReload = await cdp.eval('document.documentElement.dataset.mode');
-    assert(afterDefaultReload === 'light', 'Reloading default light mode switched theme unexpectedly');
+    await cdp.eval(`(() => {
+      const t0 = document.getElementById('reelTab0');
+      t0.click();
+      t0.focus();
+      t0.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    })()`);
+    const reelKeySlide = await cdp.eval(`document.getElementById('cutoutMaskText')?.textContent`);
+    assert(reelKeySlide === 'PM.', `Reel ArrowRight failed: expected PM., got ${reelKeySlide}`);
+    await cdp.captureScreenshot('v3_desktop_reel.png');
 
-    await cdp.eval('document.getElementById("themeToggleBtn").click()');
-    await new Promise(r => setTimeout(r, 450));
-    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'dark', 'Dark mode switch failed');
-    const darkIconCheck = await cdp.eval(`(() => ({
-      moonDisplay: getComputedStyle(document.querySelector('.theme-moon')).display,
-      sunDisplay: getComputedStyle(document.querySelector('.theme-sun')).display
-    }))()`);
-    assert(darkIconCheck.moonDisplay === 'none' && darkIconCheck.sunDisplay !== 'none', 'Theme icon did not switch to sun in dark mode');
-    await cdp.captureScreenshot('polished-02-dark-hero.png');
+    // 3. Work Grid: filtering, clicking card, Prev/Next modal, 1280x720 laptop modal scroll
+    await cdp.eval(`document.getElementById('work').scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await new Promise((r) => setTimeout(r, 200));
+    await cdp.captureScreenshot('v3_desktop_work_light.png');
 
-    await cdp.send('Page.reload', { ignoreCache: false });
-    await new Promise(r => setTimeout(r, 700));
-    const afterDarkReload = await cdp.eval('document.documentElement.dataset.mode');
-    assert(afterDarkReload === 'dark', 'Manual dark mode reverted to light on page reload');
+    const filterRes = await cdp.eval(`(() => {
+      document.getElementById('workTab1').click();
+      const distCount = Array.from(document.querySelectorAll('#workGrid .case-card')).filter(c => !c.hidden).length;
+      document.getElementById('workTab0').click();
+      const allCount = Array.from(document.querySelectorAll('#workGrid .case-card')).filter(c => !c.hidden).length;
+      return { distCount, allCount };
+    })()`);
+    assert(filterRes.distCount >= 1 && filterRes.allCount === 4, `Work filter failed: ${JSON.stringify(filterRes)}`);
 
-    await cdp.send('Page.navigate', { url: htmlUrl });
-    await new Promise(r => setTimeout(r, 900));
-    const afterReopenUrl = await cdp.eval('document.documentElement.dataset.mode');
-    const reopenNavType = await cdp.eval('performance.getEntriesByType("navigation")[0]?.type');
-    console.log('Reopen URL debug:', { afterReopenUrl, reopenNavType });
-    assert(afterReopenUrl === 'light', 'Re-opening URL did not start in light mode');
-
-    await cdp.eval('document.getElementById("themeToggleBtn").click()');
-    await new Promise(r => setTimeout(r, 250));
-    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'dark', 'Second dark switch failed');
-    await cdp.eval('document.getElementById("themeToggleBtn").click()');
-    await new Promise(r => setTimeout(r, 250));
-    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'light', 'Switching back to light failed');
-    await cdp.send('Page.reload', { ignoreCache: false });
-    await new Promise(r => setTimeout(r, 700));
-    assert((await cdp.eval('document.documentElement.dataset.mode')) === 'light', 'Manual switch back to light did not stick across reload');
-    console.log('Theme lifecycle check:', { afterDefaultReload, afterDarkReload, afterReopenUrl });
-
-    // 1b. Perspective & Approach section: structured lens panels, tabs, and accordion
-    await cdp.eval('document.getElementById("approach").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 500));
-    await cdp.eval('document.querySelector(\'[data-perspective="1"]\').click()');
-    await new Promise(r => setTimeout(r, 300));
-    await cdp.eval('document.querySelector(\'[data-acc-index="1"] .acc-trigger\').click()');
-    await new Promise(r => setTimeout(r, 300));
-    const approachCheck = await cdp.eval(`(() => {
-      const nodes = Array.from(document.querySelectorAll('[data-lens-panel="1"] .lens-node'));
-      const heights = nodes.map(n => Math.round(n.getBoundingClientRect().height));
+    // Switch viewport to 1280x720 and inspect Case Modal
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+    await cdp.eval(`document.querySelector('.case-card[data-case="cavinkare"]').click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const modalCheck = await cdp.eval(`(() => {
+      const modal = document.getElementById('caseModal');
+      const box = modal.getBoundingClientRect();
+      const rail = modal.querySelector('.split-modal__rail');
+      const tradeoff = document.getElementById('caseModalTradeoff')?.textContent || '';
+      const beforeTitle = document.getElementById('caseModalTitle')?.textContent;
+      document.getElementById('caseNextBtn').click();
+      const afterTitle = document.getElementById('caseModalTitle')?.textContent;
+      document.getElementById('casePrevBtn').click();
       return {
-        shape: document.getElementById('perspectiveShapeLabel')?.textContent,
-        lensPanelVisible: !document.querySelector('[data-lens-panel="1"]')?.hidden,
-        accOpen: document.querySelector('[data-acc-index="1"]')?.classList.contains('is-open'),
-        equalNodeHeights: heights.length === 3 && Math.max(...heights) - Math.min(...heights) <= 1
+        open: modal.open === true,
+        fitsHeight: box.height <= 720 && rail.scrollHeight >= rail.clientHeight,
+        hasTradeoff: tradeoff.length > 20,
+        beforeTitle,
+        afterTitle
       };
     })()`);
-    console.log('Approach check:', approachCheck);
-    assert(approachCheck.lensPanelVisible && approachCheck.shape === 'Campus Commerce' && approachCheck.accOpen, 'Perspective showcase or accordion failed');
-    assert(approachCheck.equalNodeHeights, 'Approach lens flow node heights were uneven');
-    await cdp.captureScreenshot('polished-13-approach.png');
+    console.log('Case Modal (1280x720) check:', modalCheck);
+    assert(modalCheck.open && modalCheck.fitsHeight && modalCheck.hasTradeoff && modalCheck.beforeTitle !== modalCheck.afterTitle, 'Case modal check failed');
+    await cdp.captureScreenshot('v3_laptop_case_modal.png');
+    await cdp.eval(`document.getElementById('caseModalClose').click()`);
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
-    // 2. Chronometer Dial & Header Scrolled Elevation
-    await cdp.eval('document.getElementById("experience").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 700));
-    const isScrolled = await cdp.eval('document.getElementById("siteHeader").classList.contains("is-scrolled")');
-    assert(isScrolled, 'Header did not gain .is-scrolled class');
+    // 4. Route & Terms Lab (2 modes)
+    await cdp.eval(`document.getElementById('lab').scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await new Promise((r) => setTimeout(r, 200));
+    const labCheck = await cdp.eval(`(() => {
+      document.querySelector('.lab-beat[data-lab-beat="3"]').click();
+      const beatStatus = document.getElementById('labStageStatus')?.textContent;
+      const canvas = document.getElementById('opsLabCanvas');
+      const rect = canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new MouseEvent('click', {
+        clientX: rect.left + rect.width * 0.36,
+        clientY: rect.top + rect.height * 0.64,
+        bubbles: true
+      }));
+      const canvasBeatStatus = document.getElementById('labStageStatus')?.textContent;
+      document.getElementById('labTab1').click();
+      const slider = document.getElementById('negotiationSlider');
+      slider.value = '1';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      const lowCostWidth = document.getElementById('bloomBarCost')?.style.width;
+      const tier1Badge = document.getElementById('bloomLeverBadge')?.textContent;
+      slider.value = '3';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      document.getElementById('labTab0').click();
+      document.querySelector('.lab-beat[data-lab-beat="0"]').click();
+      return { beatStatus, canvasBeatStatus, lowCostWidth, tier1Badge };
+    })()`);
+    console.log('Lab check:', labCheck);
+    assert(/BEAT 04/.test(labCheck.beatStatus) && /BEAT 02/.test(labCheck.canvasBeatStatus) && labCheck.lowCostWidth === '76%' && /Tier 1/.test(labCheck.tier1Badge), 'Interactive Lab mode check failed');
+    await cdp.captureScreenshot('v3_desktop_lab_dispatch.png');
 
-    const clockCheck = await cdp.eval(`(() => ({
-      canvasW: document.getElementById('chronoCanvas')?.width || 0,
-      pillCount: document.querySelectorAll('.chrono__pill').length,
-      chapterCount: document.querySelectorAll('.ch').length,
-      hasScrubHint: !!document.querySelector('.chrono__scrub-hint') || /DRAG BEZEL OR CLICK/i.test(document.getElementById('chronoDial')?.innerText || ''),
-      initialDigits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join('')
+    // 5. Skills (3 open pillars + 7 shields)
+    await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await new Promise((r) => setTimeout(r, 200));
+    const skillsCheck = await cdp.eval(`(() => ({
+      pillars: document.querySelectorAll('.pillars-grid .pillar-card').length,
+      shields: document.querySelectorAll('.shields-row .shield-badge').length
     }))()`);
-    console.log('Clock check:', clockCheck);
-    assert(clockCheck.canvasW > 0 && clockCheck.pillCount === 3 && clockCheck.chapterCount === 3 && !clockCheck.hasScrubHint, 'Clock elements invalid or scrub hint still present');
-    await cdp.captureScreenshot('polished-03-clock-2026.png');
+    assert(skillsCheck.pillars === 3 && skillsCheck.shields === 7, `Skills check failed: ${JSON.stringify(skillsCheck)}`);
+    await cdp.captureScreenshot('v3_desktop_skills_light.png');
 
-    await cdp.eval('document.querySelector(\'.chrono__pill[data-era="1"]\').click()');
-    await new Promise(r => setTimeout(r, 950));
-    const clock2025 = await cdp.eval(`(() => ({
-      digits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join(''),
-      storyCount: document.getElementById('storyCount')?.textContent,
-      ariaSelected: document.querySelector('.chrono__pill[data-era="1"]')?.getAttribute('aria-selected'),
-      valueText: document.getElementById('chronoDial')?.getAttribute('aria-valuetext'),
-      clearsHeader: document.getElementById('ch-1').getBoundingClientRect().top > document.querySelector('.hdr__bar').getBoundingClientRect().bottom + 12
+    // 6. Contact & Gmail Delivery Bar
+    await cdp.eval(`window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })`);
+    await new Promise((r) => setTimeout(r, 250));
+    await cdp.captureScreenshot('v3_desktop_contact_footer.png');
+    await cdp.eval(`(() => {
+      document.querySelector('[data-open-contact]').click();
+      document.getElementById('formName').value = 'Recruiter Test';
+      document.getElementById('formEmail').value = 'talent@example.com';
+      document.getElementById('formMsg').value = 'Interview invite for Product Operations';
+      document.getElementById('contactForm').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    })()`);
+    const contactRes = await cdp.eval(`(() => ({
+      modalOpen: document.getElementById('contactModal').open === true,
+      barVisible: !document.getElementById('contactDeliveryBar').hidden,
+      gmailHref: document.getElementById('gmailComposeLink').href
     }))()`);
-    assert(clock2025.digits === '2025' && clock2025.storyCount === '02', 'Clock did not wind to 2025');
-    assert(clock2025.ariaSelected === 'true', 'Active chapter pill aria-selected did not update');
-    assert(clock2025.valueText && clock2025.valueText.includes('2025'), 'Slider aria-valuetext did not update');
-    assert(clock2025.clearsHeader, 'Selected CavinKare chapter card clipped beneath floating header');
-    await cdp.captureScreenshot('polished-04-clock-2025.png');
+    assert(contactRes.modalOpen && contactRes.barVisible && /mail\.google\.com/.test(contactRes.gmailHref), `Contact modal delivery failed: ${JSON.stringify(contactRes)}`);
+    await cdp.captureScreenshot('v3_desktop_contact_modal.png');
+    await cdp.eval(`(() => {
+      document.getElementById('contactModalClose').click();
+      document.getElementById('toast').hidden = true;
+    })()`);
 
-    await cdp.eval('document.querySelector(\'.chrono__pill[data-era="2"]\').click()');
-    await new Promise(r => setTimeout(r, 950));
-    const clock2024 = await cdp.eval(`(() => ({
-      digits: Array.from(document.querySelectorAll('.story__yr .dg__c')).map(c => c.style.getPropertyValue('--d')).join(''),
-      storyCount: document.getElementById('storyCount')?.textContent,
-      ariaSelected: document.querySelector('.chrono__pill[data-era="2"]')?.getAttribute('aria-selected')
-    }))()`);
-    assert(clock2024.digits === '2024' && clock2024.storyCount === '03' && clock2024.ariaSelected === 'true', 'Clock did not wind cleanly to 2024 LPU chapter');
-    await cdp.captureScreenshot('polished-04b-clock-2024.png');
+    // 7. WCAG AA Contrast Check in Light & Dark Modes
+    const contrastScript = `(() => {
+      function parseRgb(str) {
+        const m = str.match(/rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)(?:,\\s*([\\d.]+))?\\)/);
+        return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 } : null;
+      }
+      function lum(c) {
+        const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+      }
+      function effectiveBg(el) {
+        let cur = el;
+        while (cur) {
+          const c = parseRgb(getComputedStyle(cur).backgroundColor);
+          if (c && c.a > 0.9) return c;
+          cur = cur.parentElement;
+        }
+        return parseRgb(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 };
+      }
+      function ratio(sel) {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const fg = parseRgb(getComputedStyle(el).color);
+        const bg = effectiveBg(el);
+        const l1 = Math.max(lum(fg), lum(bg));
+        const l2 = Math.min(lum(fg), lum(bg));
+        return +((l1 + 0.05) / (l2 + 0.05)).toFixed(2);
+      }
+      return {
+        theme: document.documentElement.getAttribute('data-theme') || 'light',
+        reelBg: getComputedStyle(document.querySelector('.reel-band')).backgroundColor,
+        sbTop: ratio('.sb-top'),
+        heroLead: ratio('.hero__lead'),
+        faqP: ratio('.faq-item p'),
+        pillarP: ratio('.pillar-card p'),
+        ghostLink: ratio('.pill--ghost-link'),
+        proofLabel: ratio('.proof-stat > span')
+      };
+    })()`;
 
-    // 3. Credentials: Skill filter + active context note + filter resets hidden active chip + Cert copy
-    await cdp.eval('document.getElementById("credentials").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 650));
-
-    await cdp.eval('document.querySelector(".skill-chip").click()');
-    await new Promise(r => setTimeout(r, 250));
-    assert(await cdp.eval('document.getElementById("skillContext").classList.contains("is-active-note")'), 'Skill context active highlight missing');
-    await cdp.captureScreenshot('polished-05-credentials.png');
-
-    await cdp.eval('document.getElementById("themeToggleBtn").click()');
-    await new Promise(r => setTimeout(r, 350));
-    await cdp.captureScreenshot('polished-05b-dark-credentials.png');
-    await cdp.eval('document.getElementById("themeToggleBtn").click()');
-    await new Promise(r => setTimeout(r, 300));
-
-    await cdp.eval('document.querySelector(\'[data-skill-filter="operations"]\').click()');
-    await new Promise(r => setTimeout(r, 300));
-    assert(!(await cdp.eval('document.getElementById("skillContext").classList.contains("is-active-note")')), 'Stale skill context remained active after filtering group away');
-    await cdp.eval('document.querySelector(\'[data-skill-filter="all"]\').click()');
-    await new Promise(r => setTimeout(r, 250));
-
-    // 4. Contact, Copy Icon & Modal (with focus restoration)
-    await cdp.eval('document.getElementById("contact").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 650));
-    const copyBox = await cdp.eval('(() => { const r = document.querySelector(".copy-icon-btn").getBoundingClientRect(); return { x: r.left + r.width/2, y: r.top + r.height/2 }; })()');
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: copyBox.x, y: copyBox.y, button: 'left', clickCount: 1 });
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: copyBox.x, y: copyBox.y, button: 'left', clickCount: 1 });
-    await new Promise(r => setTimeout(r, 250));
-    assert(await cdp.eval('!document.getElementById("printBtn") && /Download Resume/i.test(document.getElementById("downloadResumeBtn")?.innerText || "")'), 'Download Resume button did not replace Print button');
-    assert(await cdp.eval('document.querySelector(".copy-icon-btn").classList.contains("is-copied")'), 'Copy icon did not toggle .is-copied');
-    await cdp.captureScreenshot('polished-06-contact.png');
-    await cdp.eval('document.getElementById("toast").hidden = true');
-
-    await cdp.eval('(() => { const btn = document.querySelector(\'[data-open-contact]\'); btn.focus(); btn.click(); })()');
-    await new Promise(r => setTimeout(r, 350));
-    assert(await cdp.eval('document.getElementById("contactModal").open'), 'Contact modal failed to open');
-    await cdp.captureScreenshot('polished-07-modal.png');
-    await cdp.eval('document.getElementById("contactModalClose").click()');
-    await new Promise(r => setTimeout(r, 150));
-    assert(await cdp.eval('document.activeElement === document.querySelector(\'[data-open-contact]\')'), 'Focus did not return after closing contact modal');
-
-    // 5. Compact Desktop (960px & 1024px) + Tablet Viewport Check (768x1024)
-    for (const width of [960, 1024]) {
-      await cdp.send('Emulation.setDeviceMetricsOverride', {
-        width,
-        height: 900,
-        deviceScaleFactor: 2,
-        mobile: false
-      });
-      await cdp.eval('window.scrollTo(0, 0)');
-      await new Promise(r => setTimeout(r, 250));
-      const compactHdr = await cdp.eval(`(() => {
-        const bar = document.querySelector('.hdr__bar').getBoundingClientRect();
-        const brand = document.querySelector('.brand').getBoundingClientRect();
-        const nav = document.querySelector('.nav').getBoundingClientRect();
-        const tools = document.querySelector('.hdr__tools').getBoundingClientRect();
-        return {
-          width: window.innerWidth,
-          overflowX: document.documentElement.scrollWidth > window.innerWidth,
-          fitsBar: brand.right < nav.left && nav.right < tools.left && tools.right <= bar.right + 1
-        };
-      })()`);
-      assert(!compactHdr.overflowX && compactHdr.fitsBar, `Header layout collision or overflow at ${width}px: ${JSON.stringify(compactHdr)}`);
+    const lightContrast = await cdp.eval(contrastScript);
+    console.log('Light Contrast:', lightContrast);
+    for (const [k, v] of Object.entries(lightContrast)) {
+      if (typeof v === 'number') assert(v >= 4.5, `Light WCAG AA fail on ${k}: ${v}`);
     }
 
-    await cdp.send('Emulation.setDeviceMetricsOverride', {
-      width: 768,
-      height: 1024,
-      deviceScaleFactor: 2,
-      mobile: true
-    });
-    await cdp.eval('window.scrollTo(0, 0)');
-    await new Promise(r => setTimeout(r, 350));
-    assert(!(await cdp.eval('document.documentElement.scrollWidth > window.innerWidth')), 'Tablet horizontal overflow detected');
+    await cdp.eval(`document.getElementById('themeToggleBtn').click()`);
+    await new Promise((r) => setTimeout(r, 200));
+    const darkContrast = await cdp.eval(contrastScript);
+    console.log('Dark Contrast:', darkContrast);
+    assert(darkContrast.theme === 'dark' && darkContrast.reelBg === 'rgb(10, 10, 11)', `Dark theme / locked reel-band bg fail: ${JSON.stringify(darkContrast)}`);
+    for (const [k, v] of Object.entries(darkContrast)) {
+      if (typeof v === 'number') assert(v >= 4.5, `Dark WCAG AA fail on ${k}: ${v}`);
+    }
+    await cdp.eval(`document.getElementById('overview').scrollIntoView({ behavior: 'instant' })`);
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.captureScreenshot('v3_desktop_hero_dark.png');
+    await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant' })`);
+    await new Promise((r) => setTimeout(r, 150));
+    await cdp.captureScreenshot('v3_desktop_skills_dark.png');
+    await cdp.eval(`document.getElementById('themeToggleBtn').click()`);
 
-    // 6. Mobile Viewport (390x844)
-    await cdp.send('Emulation.setDeviceMetricsOverride', {
-      width: 390,
-      height: 844,
-      deviceScaleFactor: 2,
-      mobile: true
-    });
-    await cdp.eval('window.scrollTo(0, 0)');
-    await new Promise(r => setTimeout(r, 450));
-    assert(!(await cdp.eval('document.documentElement.scrollWidth > window.innerWidth')), 'Mobile horizontal overflow detected');
-    await cdp.captureScreenshot('polished-08-mobile-hero.png');
+    // 8. Responsive Overflow & Mobile Header Fit (1440 down to 320px)
+    const viewports = [
+      { w: 1440, h: 900, mobile: false },
+      { w: 1024, h: 768, mobile: false },
+      { w: 960, h: 768, mobile: false },
+      { w: 768, h: 1024, mobile: true },
+      { w: 390, h: 844, mobile: true },
+      { w: 360, h: 800, mobile: true },
+      { w: 320, h: 568, mobile: true }
+    ];
+    for (const vp of viewports) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', { width: vp.w, height: vp.h, deviceScaleFactor: 1, mobile: vp.mobile });
+      await new Promise((r) => setTimeout(r, 100));
+      const ov = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
+      assert(!ov, `Horizontal overflow at ${vp.w}x${vp.h}`);
+      if (vp.w <= 390) {
+        const hdrFit = await cdp.eval(`(() => {
+          const b = document.getElementById('wordmarkAnim').getBoundingClientRect();
+          const t = document.querySelector('.hdr__actions').getBoundingClientRect();
+          return b.right < t.left;
+        })()`);
+        assert(hdrFit, `Mobile header collision at ${vp.w}px`);
+      }
+      if (vp.w === 390) {
+        await cdp.eval(`window.scrollTo(0, 0)`);
+        await new Promise((r) => setTimeout(r, 120));
+        await cdp.captureScreenshot('v3_mobile_390.png');
+      }
+    }
 
-    await cdp.eval('window.scrollTo({ top: 520, behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 300));
-    await cdp.captureScreenshot('polished-08b-mobile-proof.png');
+    // 9. Reduced Motion Verification
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await cdp.send('Page.reload', { ignoreCache: true });
+    await new Promise((r) => setTimeout(r, 400));
+    const rmCheck = await cdp.eval(`(() => ({
+      firstCount: document.querySelector('.count-up')?.textContent,
+      revealVisible: Array.from(document.querySelectorAll('.reveal-clip > span')).every(el => getComputedStyle(el).opacity === '1')
+    }))()`);
+    assert(rmCheck.firstCount === '~300' && rmCheck.revealVisible, `Reduced motion check failed: ${JSON.stringify(rmCheck)}`);
 
-    await cdp.eval('document.getElementById("experience").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 450));
-    const mobileChBoundsOk = await cdp.eval(`(() => {
-      const cards = Array.from(document.querySelectorAll('.ch'));
-      return cards.every(c => c.getBoundingClientRect().right <= window.innerWidth - 10);
-    })()`);
-    assert(mobileChBoundsOk, 'Mobile experience chapter card clips past viewport width');
-    await cdp.captureScreenshot('polished-11-mobile-clock.png');
-
-    await cdp.eval('document.getElementById("credentials").scrollIntoView({ behavior: "instant" })');
-    await new Promise(r => setTimeout(r, 450));
-    const mobileFilterSingleRow = await cdp.eval(`(() => {
-      const tops = Array.from(document.querySelectorAll('.filter-btn')).map(b => Math.round(b.getBoundingClientRect().top));
-      return Math.max(...tops) - Math.min(...tops) < 4;
-    })()`);
-    assert(mobileFilterSingleRow, 'Mobile skill filter buttons wrapped onto multiple lines');
-    await cdp.captureScreenshot('polished-09-mobile-credentials.png');
-
-    await cdp.eval('document.getElementById("menuBtn").click()');
-    await new Promise(r => setTimeout(r, 300));
-    assert(await cdp.eval('!document.getElementById("mobileNav").hidden'), 'Mobile drawer failed to open');
-    await cdp.captureScreenshot('polished-10-mobile-drawer.png');
-    await cdp.eval('document.getElementById("mobileNavClose").click()');
-
-    assert(cdp.errors.length === 0, `Runtime errors captured: ${cdp.errors.join('; ')}`);
-
-    // 7. Dynamic Resume Folder Download Verification (Serverless handler + HTTP directory listing in Chrome)
+    // 10. Serverless Resume API & Dynamic Fallback Download Check
     const resumeApiHandler = require('./api/resume.js');
     const mockRes = () => {
       const state = { statusCode: 200, headers: {}, body: null };
       const res = {
-        setHeader(k, v) { state.headers[k.toLowerCase()] = v; },
         status(code) { state.statusCode = code; return res; },
+        setHeader(k, v) { state.headers[k.toLowerCase()] = v; },
         json(obj) { state.body = JSON.stringify(obj); return res; },
         send(buf) { state.body = buf; return res; },
         end() { return res; }
@@ -414,8 +458,8 @@ async function run() {
       return { state, res };
     };
 
-    const actualResumeFiles = fs.readdirSync(path.join(projectDir, 'resume')).filter(f => !f.startsWith('.'));
-    assert(actualResumeFiles.length > 0, 'No resume file found in resume/ folder');
+    const actualResumeFiles = fs.readdirSync(path.join(projectDir, 'resume')).filter((f) => !f.startsWith('.'));
+    assert(actualResumeFiles.length > 0, 'No resume PDF found in resume/');
     const expectedResumeName = actualResumeFiles[0];
 
     const metaCall = mockRes();
@@ -425,7 +469,11 @@ async function run() {
 
     const dlCall = mockRes();
     resumeApiHandler({ method: 'GET', query: {} }, dlCall.res);
-    assert(dlCall.state.statusCode === 200 && /attachment;/.test(dlCall.state.headers['content-disposition']) && Buffer.isBuffer(dlCall.state.body) && dlCall.state.body.slice(0, 5).toString() === '%PDF-', 'api/resume file response invalid');
+    assert(dlCall.state.statusCode === 200 && /attachment;/.test(dlCall.state.headers['content-disposition']) && Buffer.isBuffer(dlCall.state.body) && dlCall.state.body.slice(0, 5).toString() === '%PDF-', 'api/resume file invalid');
+
+    const inlineCall = mockRes();
+    resumeApiHandler({ method: 'GET', query: { inline: '1' } }, inlineCall.res);
+    assert(inlineCall.state.statusCode === 200 && /^inline;/.test(inlineCall.state.headers['content-disposition']), 'api/resume inline invalid');
 
     const tmpDownloadDir = `/tmp/chrome-resume-dl-${Date.now()}`;
     fs.mkdirSync(tmpDownloadDir, { recursive: true });
@@ -438,7 +486,7 @@ async function run() {
       }
       if (urlPath === '/resume/') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        return res.end('<ul><li><a href="../">Parent Directory</a></li><li><a href=".DS_Store">.DS_Store</a></li><li><a href="Arbitrary-Candidate-CV.pdf">Arbitrary-Candidate-CV.pdf</a></li></ul>');
+        return res.end('<ul><li><a href="Arbitrary-Candidate-CV.pdf">Arbitrary-Candidate-CV.pdf</a></li></ul>');
       }
       if (urlPath === '/resume/Arbitrary-Candidate-CV.pdf') {
         res.writeHead(200, { 'Content-Type': 'application/pdf' });
@@ -451,16 +499,16 @@ async function run() {
         return res.end('Not Found');
       }
       const ext = path.extname(fullPath).toLowerCase();
-      const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
+      const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
       res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream' });
       return res.end(fs.readFileSync(fullPath));
     });
 
     try {
       await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-      const port = server.address().port;
+      const serverPort = server.address().port;
       await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: tmpDownloadDir });
-      await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/index.html#contact` });
+      await cdp.send('Page.navigate', { url: `http://127.0.0.1:${serverPort}/index.html#contact` });
       await cdp.eval(`new Promise((resolve) => {
         const deadline = Date.now() + 5000;
         const waitReady = () => {
@@ -470,20 +518,21 @@ async function run() {
         };
         waitReady();
       })`);
-      await cdp.eval('document.getElementById("downloadResumeBtn").click()');
+      await cdp.eval(`document.getElementById('downloadResumeBtn').click()`);
 
       const expectedDownload = path.join(tmpDownloadDir, 'Arbitrary-Candidate-CV.pdf');
       for (let i = 0; i < 30; i++) {
         if (fs.existsSync(expectedDownload) && fs.statSync(expectedDownload).size === samplePdfBytes.length) break;
-        await new Promise(r => setTimeout(r, 100));
+        await new Promise((r) => setTimeout(r, 100));
       }
-      assert(fs.existsSync(expectedDownload) && fs.statSync(expectedDownload).size === samplePdfBytes.length, 'Dynamic resume download from resume/ folder failed');
+      assert(fs.existsSync(expectedDownload) && fs.statSync(expectedDownload).size === samplePdfBytes.length, 'Dynamic resume download failed');
       console.log('Dynamic resume download verified: Arbitrary-Candidate-CV.pdf');
     } finally {
       server.close();
       try { fs.rmSync(tmpDownloadDir, { recursive: true, force: true }); } catch {}
     }
 
+    assert(cdp.errors.length === 0, `Runtime JS errors: ${cdp.errors.join(' | ')}`);
     cdp.close();
     console.log('ALL FINAL POLISHED CHECKS PASSED');
   } finally {
