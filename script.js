@@ -9,8 +9,8 @@
 
   const CASES = {
     cavinkare: {
-      kicker: 'FMCG Field Sales & Route Operations · Oct 2025 – Feb 2026',
-      title: 'CavinKare — Mumbai 6-Beat Territory',
+      kicker: 'FMCG Field Sales & Territory Operations · Oct 2025 – Feb 2026',
+      title: 'CavinKare — Mumbai Territory Scale',
       url: 'CASE 01 // CAVINKARE',
       theme: 'emerald',
       photo: 'assets/photos/cavinkare.jpg',
@@ -19,20 +19,17 @@
       metrics: [
         { val: '~300', label: 'Outlets Managed' },
         { val: '~50 / day', label: 'Daily Coverage' },
-        { val: '6 Beats', label: 'Monday – Saturday' }
+        { val: '6 Beats', label: 'Weekly Territory Cycle' }
       ],
       challenge:
-        'Manage daily secondary order booking, on-shelf availability, and retail expansion across General Trade stores and Supermarkets along the Western Mumbai corridor.',
+        'Own daily secondary order capture, shelf visibility, and retail expansion across General Trade & Supermarkets in Mumbai.',
       tradeoff:
-        'Chose strict 6-beat corridor batching (~50 stores per beat day) over ad-hoc high-value chasing so every distributor dispatch stayed predictable and repeat shelves never stocked out.',
+        'Standardized 6 fixed weekly beats (~50 stores/day) over ad-hoc account chasing — keeping distributor dispatches predictable and repeat shelves stocked.',
       process: [
-        'Divided the ~300-store retail universe across six fixed Monday–Saturday beat clusters (Andheri West, Bandra, Juhu, Versova, Santacruz, Khar).',
-        'Executed ~50 outlet calls daily covering primary/secondary order capture, shelf visibility checks, and replenishment follow-ups.',
-        'Onboarded new general trade stores and tracked local competitor promotions along the corridor.'
+        'Designing beat density & daily call cadence to cover ~300 outlets reliably',
+        'Balancing kirana counter velocity against supermarket shelf replenishment',
+        'Onboarding new retail accounts while tracking competitor price moves'
       ],
-      impact:
-        'Sustained consistent daily outlet coverage (~50 calls/day), strengthened supermarket shelf replenishment, and expanded active retail accounts across the Western Mumbai territory.',
-      tags: ['Route Discipline', 'Primary & Secondary Sales', 'General Trade', 'Modern Trade'],
       deckLabel: 'CORRIDOR COVERAGE MODEL',
       deckSpark: 'Beat Utilization Index · B01–B06',
       deckTiles: [
@@ -56,17 +53,14 @@
         { val: 'Zero Delay', label: 'Event Handoff' }
       ],
       challenge:
-        'Concept, price, source, and deliver customized conference merchandise kits (branded notebooks & plantable seed pens) for the LPU Vision NXT 2026 event under tight academic timelines.',
+        'Concept, price, source, and deliver customized conference kits for LPU Vision NXT 2026 under tight institutional lead times.',
       tradeoff:
-        'Pre-committed bulk supplier MOQ tiers instead of fragmented split orders — trading higher upfront coordination effort for stronger margin protection and guaranteed event-day stock.',
+        'Locked bulk supplier MOQ tiers early instead of fragmented split orders — protecting unit margins and event-day readiness.',
       process: [
-        'Served as Lead Negotiator across vendor quoting, printing specification checks, and MOQ pricing tiers.',
-        'Structured kit unit economics across customised diaries/notebooks and plantable seed pens with a 4-member student operations team.',
-        'Coordinated quality inspection and final institutional handoff before LPU Vision NXT 2026.'
+        'Securing favorable vendor MOQ terms as Lead Negotiator (~₹60,000 sale)',
+        'Running QC checkpoints across two custom SKUs with a 4-person unit',
+        'Taking an institutional merchandise pitch from prototype to on-time drop'
       ],
-      impact:
-        'Closed and delivered an ~₹60,000 institutional lot on schedule for LPU Vision NXT 2026, validating real-world B2B merchandising execution from 0 to 1.',
-      tags: ['0→1 Execution', 'Lead Negotiator', 'Vendor Sourcing', 'Unit Economics'],
       deckLabel: 'VISION NXT KIT ECONOMICS',
       deckSpark: 'Margin & Supply Readiness',
       deckTiles: [
@@ -90,17 +84,14 @@
         { val: 'EY AI', label: 'Data & BI Certified' }
       ],
       challenge:
-        'Bridge on-ground operational decisions with clean ERP records, structured SQL schemas, Python tabular pipelines, and executive dashboards.',
+        'Connect physical territory decisions with clean ERP records, structured SQL queries, and executive BI dashboards.',
       tradeoff:
-        'Standardized clean SQL + Python DataFrame staging ahead of BI reporting instead of manual spreadsheet copy-paste, reducing reconciliation friction across stock and sales cuts.',
+        'Standardized SQL and Python Pandas staging ahead of visualization — eliminating brittle manual spreadsheet reconciliation.',
       process: [
-        'Completed SAP Business One Production & Logistics workflow certification alongside core SQL & database design.',
-        'Completed the 13h 32m Python & Pandas data manipulation track plus EY AI Data/Spreadsheets credentials (LE5RK2AIQXFP6, YKV48CR8ISLV3).',
-        'Connected ERP extract structures to repeatable Excel & Power BI visibility boards.'
+        'Translating SAP Business One dispatch records into repeatable SQL KPI cuts',
+        'Using Python Pandas workflows (13h 32m track) to automate stock audits',
+        'Applying EY AI & Spreadsheet credentials (LE5RK2AIQXFP6, YKV48CR8ISLV3) to ops telemetry'
       ],
-      impact:
-        'Built an operator toolkit capable of translating raw order, stock, and sales rows directly into clear management KPIs and bottleneck diagnostics.',
-      tags: ['SAP Business One', 'SQL Queries', 'Python Pandas', 'Excel · Power BI'],
       deckLabel: 'OPERATOR ANALYTICS PIPELINE',
       deckSpark: 'Data Flow: ERP -> SQL -> Decision BI',
       deckTiles: [
@@ -124,17 +115,14 @@
         { val: '2026–28', label: 'MBA Operations · LPU' }
       ],
       challenge:
-        'Connect software engineering logic directly to commercial supply chain, FMCG territory management, and product operations decision-making.',
+        'Unite Computer Science systems rigor with quota-carrying field distribution and institutional supply execution.',
       tradeoff:
-        'Entered field territory distribution and student enterprise operations before specializing in MBA Operations so every analytical framework stays grounded in ground-level execution.',
+        'Entered live sales routes and vendor negotiation before MBA Operations — keeping every analytical model grounded in field reality.',
       process: [
-        'Completed BTech Computer Science & Engineering (\'24) at Lovely Professional University, Punjab.',
-        'Applied structured problem-solving in field sales (CavinKare Mumbai) and institutional merchandising (Bloom BrandSell).',
-        'Pursuing MBA Operations (\'26–\'28 expected) to deepen supply chain, inventory policy, and product operations skills.'
+        'What managing ~300 retail outlets teaches a CS engineer about product ops',
+        'Converting ambiguous operational bottlenecks into repeatable playbooks',
+        'Pairing LPU MBA Operations (\'26–\'28) with SAP, SQL, and PM thinking'
       ],
-      impact:
-        'Distinctive techno-operational profile fluent in both codebase logic (SQL/Python) and last-mile retail realities (~300 outlets & ~₹60,000 institutional sales).',
-      tags: ['Lovely Professional University', 'Techno-Commercial', 'Operations Strategy', 'Product Management'],
       deckLabel: 'OPERATOR TIMELINE (2024–2028)',
       deckSpark: 'Systems Thinking -> Field Execution',
       deckTiles: [
@@ -152,7 +140,7 @@
     {
       word: 'OPS.',
       counter: '001 / 004',
-      caption: 'CAVINKARE · ANDHERI–BANDRA · ~300 OUTLETS',
+      caption: 'CAVINKARE · ~300 OUTLETS · MUMBAI',
       accent: '#10b981',
       mode: 'nodes',
       photo: 'assets/photos/cavinkare.jpg'
@@ -160,7 +148,7 @@
     {
       word: 'PM.',
       counter: '002 / 004',
-      caption: 'BLOOM VENTURE · VISION NXT · ~₹60,000 KIT',
+      caption: 'BLOOM · ~₹60,000 LAUNCH · VISION NXT',
       accent: '#ff6b57',
       mode: 'bars',
       photo: 'assets/photos/bloom.jpg'
@@ -168,7 +156,7 @@
     {
       word: 'DATA.',
       counter: '003 / 004',
-      caption: 'SAP BUSINESS ONE · SQL · PYTHON PANDAS · EY AI',
+      caption: 'SAP B1 · SQL · PYTHON · EY AI',
       accent: '#60a5fa',
       mode: 'grid',
       photo: 'assets/photos/analytics.jpg'
@@ -176,48 +164,12 @@
     {
       word: 'LPU.',
       counter: '004 / 004',
-      caption: 'LOVELY PROFESSIONAL UNIV. · CSE \'24 → MBA OPS \'28',
+      caption: 'LPU · CSE \'24 → MBA OPS \'28',
       accent: '#fbbf24',
       mode: 'waves',
       photo: 'assets/photos/lpu.jpg'
     }
   ];
-
-  const LAB_BEATS = [
-    { code: 'B01', name: 'ANDHERI WEST GT', metric: '~50 / Day', role: 'OPS × GTM', focus: 'General Trade Orders', x: 0.16, y: 0.34 },
-    { code: 'B02', name: 'BANDRA RETAIL MIX', metric: '~48 Outlets', role: 'DISPLAY CHECK', focus: 'GT + Supermarket Shelf', x: 0.36, y: 0.64 },
-    { code: 'B03', name: 'JUHU SUPERMARKETS', metric: '~46 Stores', role: 'MODERN TRADE', focus: 'Shelf Share & Restock', x: 0.52, y: 0.28 },
-    { code: 'B04', name: 'VERSOVA EXPANSION', metric: '~50 Outlets', role: 'NEW ACCOUNTS', focus: 'Store Onboarding & Credit', x: 0.68, y: 0.66 },
-    { code: 'B05', name: 'SANTACRUZ HUB', metric: '~54 Stores', role: 'REPLENISH', focus: 'Secondary Sales Coverage', x: 0.80, y: 0.36 },
-    { code: 'B06', name: 'KHAR CORRIDOR', metric: '~50 Outlets', role: 'RECONCILE', focus: 'Weekly Dispatch Audit', x: 0.88, y: 0.72 }
-  ];
-
-  const BLOOM_LEVERS = {
-    1: {
-      label: 'INITIAL VENDOR QUOTE',
-      badge: 'Tier 1 · Unit Flexibility · Higher Print Rate',
-      status: 'High Unit Quote',
-      cost: 76,
-      supply: 62,
-      ready: 58
-    },
-    2: {
-      label: 'BALANCED SPLIT ORDER',
-      badge: 'Tier 2 · Dual Drop · Moderate Cushion',
-      status: 'Moderate Split Terms',
-      cost: 54,
-      supply: 78,
-      ready: 76
-    },
-    3: {
-      label: 'LEAD NEGOTIATOR MODE',
-      badge: 'Supply Terms Locked · On-Time Event Drop',
-      status: 'Favorable Terms',
-      cost: 32,
-      supply: 96,
-      ready: 95
-    }
-  };
 
   function showToast(msg) {
     const toast = document.getElementById('toast');
@@ -1003,279 +955,6 @@
     });
   }
 
-  let drawOpsLab = () => {};
-
-  function initOpsLab() {
-    const tablist = document.querySelector('#lab [role="tablist"]');
-    const tab0 = document.getElementById('labTab0');
-    const tab1 = document.getElementById('labTab1');
-    const panelDispatch = document.getElementById('labDispatch');
-    const panelNegotiation = document.getElementById('labNegotiation');
-
-    const beatBtns = Array.from(document.querySelectorAll('.lab-beat[data-lab-beat]'));
-    const beatMetric = document.getElementById('labBeatMetric');
-    const roleLens = document.getElementById('labRoleLens');
-    const beatFocus = document.getElementById('labBeatFocus');
-    const stageStatus = document.getElementById('labStageStatus');
-    const canvas = document.getElementById('opsLabCanvas');
-
-    const slider = document.getElementById('negotiationSlider');
-    const leverValLabel = document.getElementById('leverValLabel');
-    const bloomStatus = document.getElementById('bloomTermStatus');
-    const bloomBadge = document.getElementById('bloomLeverBadge');
-    const barCost = document.getElementById('bloomBarCost');
-    const barSupply = document.getElementById('bloomBarSupply');
-    const barReady = document.getElementById('bloomBarReady');
-
-    let activeBeat = 0;
-
-    function switchLabMode(mode, activeTab) {
-      const isDispatch = mode === 'dispatch';
-      if (tab0) {
-        tab0.classList.toggle('active', isDispatch);
-        tab0.setAttribute('aria-selected', String(isDispatch));
-        tab0.tabIndex = isDispatch ? 0 : -1;
-      }
-      if (tab1) {
-        tab1.classList.toggle('active', !isDispatch);
-        tab1.setAttribute('aria-selected', String(!isDispatch));
-        tab1.tabIndex = !isDispatch ? 0 : -1;
-      }
-      if (panelDispatch) panelDispatch.hidden = !isDispatch;
-      if (panelNegotiation) panelNegotiation.hidden = isDispatch;
-      if (isDispatch) window.requestAnimationFrame(drawOpsLab);
-      if (activeTab) activeTab.focus();
-    }
-
-    if (tab0 && tab1) {
-      tab0.addEventListener('click', () => switchLabMode('dispatch'));
-      tab1.addEventListener('click', () => switchLabMode('negotiation'));
-      bindTablistArrows(tablist, (tab) => {
-        switchLabMode(tab.dataset.labMode || 'dispatch', tab);
-      });
-    }
-
-    let labPhase = 0;
-    let labVisible = true;
-
-    drawOpsLab = () => {
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(rect.width * dpr);
-      const h = Math.round(rect.height * dpr);
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-
-      const cw = rect.width;
-      const ch = rect.height;
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, cw, ch);
-
-      // Subtle atmospheric backdrop veil preserving 2K Mumbai corridor below
-      const veil = ctx.createRadialGradient(cw * 0.5, ch * 0.5, 24, cw * 0.5, ch * 0.5, cw * 0.72);
-      veil.addColorStop(0, 'rgba(13, 18, 30, 0.52)');
-      veil.addColorStop(1, 'rgba(9, 12, 20, 0.84)');
-      ctx.fillStyle = veil;
-      ctx.fillRect(0, 0, cw, ch);
-
-      // Concentric radar distance rings around active beat
-      const curBeat = LAB_BEATS[activeBeat];
-      const curX = curBeat.x * cw;
-      const curY = curBeat.y * ch;
-      [44, 88, 138].forEach((rad, ri) => {
-        ctx.beginPath();
-        ctx.arc(curX, curY, rad, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(110, 231, 183, ${0.14 - ri * 0.035})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      });
-
-      // Soft warm glow spotlight on selected territory beat
-      const spot = ctx.createRadialGradient(curX, curY, 4, curX, curY, 76);
-      spot.addColorStop(0, 'rgba(255, 107, 87, 0.28)');
-      spot.addColorStop(1, 'rgba(255, 107, 87, 0)');
-      ctx.fillStyle = spot;
-      ctx.beginPath();
-      ctx.arc(curX, curY, 76, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Smooth curved quadratic supply corridor between consecutive beats
-      const segs = [];
-      for (let i = 0; i < LAB_BEATS.length - 1; i++) {
-        const a = LAB_BEATS[i];
-        const b = LAB_BEATS[i + 1];
-        const ax = a.x * cw;
-        const ay = a.y * ch;
-        const bx = b.x * cw;
-        const by = b.y * ch;
-        const cx = (ax + bx) * 0.5;
-        const cy = (ay + by) * 0.5 + (i % 2 === 0 ? -24 : 24);
-        segs.push({ ax, ay, cx, cy, bx, by });
-
-        const pathGrad = ctx.createLinearGradient(ax, ay, bx, by);
-        pathGrad.addColorStop(0, 'rgba(16, 185, 129, 0.72)');
-        pathGrad.addColorStop(1, 'rgba(96, 165, 250, 0.72)');
-        ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.quadraticCurveTo(cx, cy, bx, by);
-        ctx.strokeStyle = pathGrad;
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-      }
-
-      // Continuous animated dispatch carrier pulse gliding across segments
-      if (!prefersReduced && segs.length) {
-        const raw = (labPhase * 0.42) % segs.length;
-        const segIdx = Math.floor(raw);
-        const u = raw - segIdx;
-        const inv = 1 - u;
-        const s = segs[segIdx];
-        const px = inv * inv * s.ax + 2 * inv * u * s.cx + u * u * s.bx;
-        const py = inv * inv * s.ay + 2 * inv * u * s.cy + u * u * s.by;
-        ctx.beginPath();
-        ctx.arc(px, py, 6, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px, py, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-      }
-
-      LAB_BEATS.forEach((b, i) => {
-        const px = b.x * cw;
-        const py = b.y * ch;
-        const isCurrent = i === activeBeat;
-
-        if (isCurrent) {
-          const halo = 18 + Math.sin(labPhase * 3) * 3;
-          ctx.beginPath();
-          ctx.arc(px, py, halo, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 107, 87, 0.24)';
-          ctx.fill();
-        }
-
-        ctx.beginPath();
-        ctx.arc(px, py, isCurrent ? 9.5 : 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = isCurrent ? '#ff6b57' : '#10b981';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffffff';
-        ctx.stroke();
-
-        ctx.font = '700 11px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = isCurrent ? '#ffffff' : '#cbd5e1';
-        ctx.fillText(b.code, px, py - 15);
-      });
-
-      // Frosted beat telemetry tag anchored cleanly near active beat
-      const tagText = `${curBeat.code} · ${curBeat.metric}`;
-      ctx.font = '700 10.5px "JetBrains Mono", monospace';
-      const padX = 10;
-      const boxW = Math.ceil(ctx.measureText(tagText).width) + padX * 2;
-      const boxH = 22;
-      const boxX = Math.max(10, Math.min(cw - boxW - 10, curX - boxW * 0.5));
-      const boxY = Math.min(ch - boxH - 10, Math.max(10, curY + 22));
-      ctx.fillStyle = 'rgba(11, 14, 22, 0.86)';
-      ctx.strokeStyle = 'rgba(255, 107, 87, 0.55)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      if (typeof ctx.roundRect === 'function') ctx.roundRect(boxX, boxY, boxW, boxH, 999);
-      else ctx.rect(boxX, boxY, boxW, boxH);
-      ctx.fill();
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(tagText, boxX + boxW * 0.5, boxY + 14.5);
-
-      ctx.restore();
-    };
-
-    function selectBeat(idx) {
-      activeBeat = Math.max(0, Math.min(LAB_BEATS.length - 1, idx));
-      const beat = LAB_BEATS[activeBeat];
-      beatBtns.forEach((btn, i) => {
-        const on = i === activeBeat;
-        btn.classList.toggle('active', on);
-        btn.setAttribute('aria-pressed', String(on));
-      });
-      if (beatMetric) beatMetric.textContent = beat.metric;
-      if (roleLens) roleLens.textContent = beat.role;
-      if (beatFocus) beatFocus.textContent = beat.focus;
-      if (stageStatus) stageStatus.textContent = `ACTIVE ROUTE: BEAT ${beat.code.slice(1)} // ${beat.name}`;
-      drawOpsLab();
-    }
-
-    beatBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectBeat(Number(btn.dataset.labBeat || 0));
-      });
-    });
-
-    if (canvas) {
-      canvas.addEventListener('click', (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
-        let closestIdx = activeBeat;
-        let closestDist = Infinity;
-        LAB_BEATS.forEach((b, i) => {
-          const dist = Math.hypot(b.x * rect.width - cx, b.y * rect.height - cy);
-          if (dist < closestDist) {
-            closestDist = dist;
-            closestIdx = i;
-          }
-        });
-        if (closestDist < 48) selectBeat(closestIdx);
-      });
-    }
-
-    function updateBloomLever(val) {
-      const cfg = BLOOM_LEVERS[Number(val)] || BLOOM_LEVERS[3];
-      if (leverValLabel) leverValLabel.textContent = cfg.label;
-      if (bloomStatus) bloomStatus.textContent = cfg.status;
-      if (bloomBadge) bloomBadge.textContent = cfg.badge;
-      if (barCost) barCost.style.width = `${cfg.cost}%`;
-      if (barSupply) barSupply.style.width = `${cfg.supply}%`;
-      if (barReady) barReady.style.width = `${cfg.ready}%`;
-    }
-
-    if (slider) {
-      slider.addEventListener('input', () => updateBloomLever(slider.value));
-      updateBloomLever(slider.value);
-    }
-
-    if (canvas && 'IntersectionObserver' in window) {
-      const labObs = new IntersectionObserver((entries) => {
-        labVisible = entries[0]?.isIntersecting ?? true;
-      }, { threshold: 0.05 });
-      labObs.observe(canvas);
-    }
-
-    if (!prefersReduced) {
-      const labTick = () => {
-        if (labVisible && !document.hidden && panelDispatch && !panelDispatch.hidden) {
-          labPhase += 0.025;
-          drawOpsLab();
-        }
-        window.requestAnimationFrame(labTick);
-      };
-      window.requestAnimationFrame(labTick);
-    }
-
-    window.addEventListener('resize', drawOpsLab);
-    selectBeat(0);
-  }
-
   function initModals() {
     const caseModal = document.getElementById('caseModal');
     const caseCloseBtn = document.getElementById('caseModalClose');
@@ -1288,8 +967,6 @@
     const caseChallenge = document.getElementById('caseModalChallenge');
     const caseTradeoff = document.getElementById('caseModalTradeoff');
     const caseProcess = document.getElementById('caseModalProcess');
-    const caseImpact = document.getElementById('caseModalImpact');
-    const caseTags = document.getElementById('caseModalTags');
     const caseContactBtn = document.getElementById('caseModalContactBtn');
     const caseUrl = document.getElementById('caseModalUrl');
     const caseVisual = document.getElementById('caseModalVisual');
@@ -1320,7 +997,6 @@
       if (caseTitle) caseTitle.textContent = data.title;
       if (caseChallenge) caseChallenge.textContent = data.challenge;
       if (caseTradeoff) caseTradeoff.textContent = data.tradeoff;
-      if (caseImpact) caseImpact.textContent = data.impact;
       if (caseUrl) caseUrl.textContent = data.url;
 
       if (caseProcess) {
@@ -1331,10 +1007,6 @@
         caseMetrics.innerHTML = data.metrics
           .map((m) => `<div class="modal__metric"><strong>${m.val}</strong><span>${m.label}</span></div>`)
           .join('');
-      }
-
-      if (caseTags) {
-        caseTags.innerHTML = data.tags.map((t) => `<span>${t}</span>`).join('');
       }
 
       if (caseVisual) {
@@ -1590,7 +1262,6 @@
         themeBtn.setAttribute('aria-pressed', String(dark));
         themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
       }
-      drawOpsLab();
       drawReelFrame();
       drawHeroStage();
     }
@@ -1887,7 +1558,6 @@
     initReelBand();
     const { openCase } = initModals();
     initWorkGrid(openCase);
-    initOpsLab();
     initNavAndActions();
     initCreativeMotion();
   });

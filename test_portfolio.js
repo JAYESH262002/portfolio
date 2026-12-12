@@ -229,12 +229,12 @@ async function run() {
     assert(/Jayesh\s+Singh/.test(heroCheck.wordmarkText) && heroCheck.hasWmDot && heroCheck.wmChars === 11, `Wordmark unexpected: ${heroCheck.wordmarkText}`);
     assert(heroCheck.fkChars === 12 && heroCheck.hasFkBall, 'Footer Pixar letters/ball missing');
     assert(heroCheck.navSliderReady, 'Header navSlider not initialized');
-    assert(heroCheck.sections.join(',') === 'overview,work,lab,skills,contact', `Sections order wrong: ${heroCheck.sections.join(',')}`);
+    assert(heroCheck.sections.join(',') === 'overview,work,skills,contact', `Sections order wrong: ${heroCheck.sections.join(',')}`);
     assert(heroCheck.heroStageNodes === 3 && /STAGE 01/.test(heroCheck.foundationCode) && heroCheck.foundationPhotoSrc === 'assets/photos/analytics.jpg' && heroCheck.heroCanvasOk && heroCheck.hsPhotoOk, `Hero stage invalid: ${JSON.stringify(heroCheck)}`);
     assert(heroCheck.showcaseCount === 4 && heroCheck.workWindowsOk, 'Showcase work cards or mockup windows missing');
     assert(/~300/.test(heroCheck.proofVals[0]) && /60,000/.test(heroCheck.proofVals[1]), `Proof stats mismatch: ${heroCheck.proofVals}`);
     assert(heroCheck.countFontMatches, 'Count-up fontSize mismatch with parent strong');
-    assert(heroCheck.tabCount === 10 && heroCheck.panelCount === 4 && heroCheck.ariaValid, 'ARIA tablist/tabpanel wiring invalid');
+    assert(heroCheck.tabCount === 8 && heroCheck.panelCount === 2 && heroCheck.ariaValid, `ARIA tablist/tabpanel wiring invalid: tabs=${heroCheck.tabCount}, panels=${heroCheck.panelCount}`);
     await cdp.captureScreenshot('v3_desktop_hero_light.png');
 
     // 2. Cutout Reel: 1.1s fast switching + ArrowRight keyboard navigation
@@ -333,6 +333,8 @@ async function run() {
       const modalImg = modal.querySelector('.modal-photo-frame img');
       const modalCredit = modal.querySelector('.modal-photo-credit')?.textContent || '';
       const tradeoff = document.getElementById('caseModalTradeoff')?.textContent || '';
+      const promptCount = document.querySelectorAll('#caseModalProcess li').length;
+      const streamlined = !document.getElementById('caseModalImpact') && !document.getElementById('caseModalTags') && !document.getElementById('lab');
       const beforeTitle = document.getElementById('caseModalTitle')?.textContent;
       document.getElementById('caseNextBtn').click();
       const afterTitle = document.getElementById('caseModalTitle')?.textContent;
@@ -343,59 +345,28 @@ async function run() {
         modalPhotoOk: !!modalImg && modalImg.complete && modalImg.naturalWidth >= 2000,
         hasCredit: modalCredit.length > 10,
         hasTradeoff: tradeoff.length > 20,
+        promptCount,
+        streamlined,
         beforeTitle,
         afterTitle
       };
     })()`);
     console.log('Case Modal (1280x720) check:', modalCheck);
-    assert(modalCheck.open && modalCheck.fitsHeight && modalCheck.modalPhotoOk && modalCheck.hasCredit && modalCheck.hasTradeoff && modalCheck.beforeTitle !== modalCheck.afterTitle, 'Case modal check failed');
+    assert(modalCheck.open && modalCheck.fitsHeight && modalCheck.modalPhotoOk && modalCheck.hasCredit && modalCheck.hasTradeoff && modalCheck.promptCount === 3 && modalCheck.streamlined && modalCheck.beforeTitle !== modalCheck.afterTitle, 'Case modal check failed');
     await cdp.captureScreenshot('v3_laptop_case_modal.png');
     await cdp.eval(`document.getElementById('caseModalClose').click()`);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
-    // 4. Route & Terms Lab (2 modes)
-    await cdp.eval(`document.getElementById('lab').scrollIntoView({ behavior: 'instant', block: 'start' })`);
-    await new Promise((r) => setTimeout(r, 200));
-    const labCheck = await cdp.eval(`(() => {
-      document.querySelector('.lab-beat[data-lab-beat="3"]').click();
-      const beatStatus = document.getElementById('labStageStatus')?.textContent;
-      const canvas = document.getElementById('opsLabCanvas');
-      const rect = canvas.getBoundingClientRect();
-      canvas.dispatchEvent(new MouseEvent('click', {
-        clientX: rect.left + rect.width * 0.36,
-        clientY: rect.top + rect.height * 0.64,
-        bubbles: true
-      }));
-      const canvasBeatStatus = document.getElementById('labStageStatus')?.textContent;
-      document.getElementById('labTab1').click();
-      const slider = document.getElementById('negotiationSlider');
-      slider.value = '1';
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-      const lowCostWidth = document.getElementById('bloomBarCost')?.style.width;
-      const tier1Badge = document.getElementById('bloomLeverBadge')?.textContent;
-      slider.value = '3';
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-      return { beatStatus, canvasBeatStatus, lowCostWidth, tier1Badge };
-    })()`);
-    await new Promise((r) => setTimeout(r, 240));
-    await cdp.captureScreenshot('v3_desktop_lab_bloom.png');
-    await cdp.eval(`(() => {
-      document.getElementById('labTab0').click();
-      document.querySelector('.lab-beat[data-lab-beat="0"]').click();
-    })()`);
+    // 4. Skills (7 octagonal badges + 3 hairline sweep rows + full cert IDs) & Sticky Header Check
+    await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant', block: 'start' })`);
     await new Promise((r) => setTimeout(r, 240));
     const stickyHdrCheck = await cdp.eval(`(() => {
       const r = document.getElementById('siteHeader')?.getBoundingClientRect();
       return { top: r ? Math.round(r.top) : -999, height: r ? Math.round(r.height) : 0, scrolledClass: document.getElementById('siteHeader')?.classList.contains('is-scrolled') };
     })()`);
-    console.log('Sticky header + Lab check:', stickyHdrCheck, labCheck);
+    console.log('Sticky header check:', stickyHdrCheck);
     assert(stickyHdrCheck.top === 0 && stickyHdrCheck.height === 68 && stickyHdrCheck.scrolledClass, `Sticky header failed when scrolled: ${JSON.stringify(stickyHdrCheck)}`);
-    assert(/BEAT 04/.test(labCheck.beatStatus) && /BEAT 02/.test(labCheck.canvasBeatStatus) && labCheck.lowCostWidth === '76%' && /Tier 1/.test(labCheck.tier1Badge), 'Interactive Lab mode check failed');
-    await cdp.captureScreenshot('v3_desktop_lab_dispatch.png');
 
-    // 5. Skills (7 octagonal badges + 4 hairline sweep rows + full cert IDs)
-    await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant', block: 'start' })`);
-    await new Promise((r) => setTimeout(r, 200));
     const skillsCheck = await cdp.eval(`(() => ({
       octBadges: document.querySelectorAll('.oct-grid .oct-badge').length,
       sweepRows: document.querySelectorAll('.sweep-list .sweep-row').length,
@@ -404,7 +375,7 @@ async function run() {
       istClockText: document.getElementById('liveIstClock')?.textContent || '',
       hasTicker: !!document.querySelector('.footer-ticker .ticker-track')
     }))()`);
-    assert(skillsCheck.octBadges === 7 && skillsCheck.sweepRows === 4 && skillsCheck.certButtons === 2 && /LE5RK2AIQXFP6/.test(skillsCheck.certsText) && /YKV48CR8ISLV3/.test(skillsCheck.certsText) && /\d{2}:\d{2}\s+IST/.test(skillsCheck.istClockText) && skillsCheck.hasTicker, `Skills/Ticker/IST check failed: ${JSON.stringify(skillsCheck)}`);
+    assert(skillsCheck.octBadges === 7 && skillsCheck.sweepRows === 3 && skillsCheck.certButtons === 2 && /LE5RK2AIQXFP6/.test(skillsCheck.certsText) && /YKV48CR8ISLV3/.test(skillsCheck.certsText) && /\d{2}:\d{2}\s+IST/.test(skillsCheck.istClockText) && skillsCheck.hasTicker, `Skills/Ticker/IST check failed: ${JSON.stringify(skillsCheck)}`);
     await cdp.captureScreenshot('v3_desktop_skills_light.png');
 
     // 6. Contact & Gmail Delivery Bar
@@ -519,7 +490,8 @@ async function run() {
         octLabel: ratio('.oct-item > span'),
         heroLead: ratio('.hero__lead'),
         scHook: ratio('.sc-hook'),
-        faqP: ratio('.faq-item p'),
+        storyCue: ratio('.sc-story-cue'),
+        inboxP: ratio('.inbox-card p'),
         skPill: ratio('.sk-pill'),
         ctaSub: ratio('.cta-sub'),
         ghostLink: ratio('.pill--ghost-link'),

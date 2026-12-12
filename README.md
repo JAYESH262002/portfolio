@@ -4,13 +4,12 @@ A visual-first, fast-loading portfolio designed for immediate comprehension acro
 
 ## Structure
 
-1. **Header & Navigation (`index.html`)** — Single-line navigation (`Overview`, `Work`, `Route & Terms`, `Capabilities`, `Contact`), sliding indicator (`#navSlider`), `Jayesh Singh.` wordmark with 60fps parabolic ball-hop animation, Light/Obsidian Dark theme toggle, and resume download/view actions.
-2. **01 · At-a-Glance Hero (`#overview`)** — `BTech CSE ('24) → MBA Operations ('28)` positioning paired with Instrument Serif italics, clickable copy-email badge, 3 headline metrics (`~300` outlets, `~₹60,000`, `SAP · SQL · Python`), and an interactive 3-stage Live Execution Radar canvas (`#heroStageCanvas`).
+1. **Header & Navigation (`index.html`)** — Single-line navigation (`Overview`, `Work`, `Capabilities`, `Contact`), sliding indicator (`#navSlider`), `Jayesh Singh.` wordmark with slow-apex Pixar ball-hop animation, Light/Obsidian Dark theme toggle, and resume download/view actions.
+2. **01 · At-a-Glance Hero (`#overview`)** — `BTech CSE ('24) → MBA Operations ('28)` positioning framed by an open typographic bracket, clickable copy-email badge, 3 headline metrics (`~300` outlets, `~₹60,000`, `SAP · SQL · Python`), and a 3-stage Live Execution Radar canvas (`#heroStageCanvas`).
 3. **Signature Cutout Band (`.reel-band`)** — High-contrast obsidian marquee mask (`OPS.`, `PM.`, `DATA.`, `LPU.`) switching at `1.1s` intervals with pause controls and reduced-motion support.
-4. **02 · What I Delivered (`#work`)** — Alternating Split App Mockup Showcase cards (`CavinKare Territory Scale`, `Bloom BrandSell Launch`, `ERP & Decision Stack`, `Techno-Commercial Operator`) featuring 3-column outcome strips, domain filter tabs, and a split deep-dive modal (`#caseModal`).
-5. **03 · Route & Terms (`#lab`)** — Two focused interactive modules: a clickable 6-Beat Mumbai Corridor canvas (`#opsLabCanvas`) and a 3-tier Bloom Institutional Pricing Terms slider.
-6. **04 · Core Skills & Verified Badges (`#skills`)** — Seven double-framed beveled octagonal skill seals (`.oct-badge`) paired with four numbered hairline rows with hover sweeps (`.sweep-list`) and one-click certificate ID copy buttons (`LE5RK2AIQXFP6`, `YKV48CR8ISLV3`).
-7. **05 · Contact CTA, Ticker & Kinetic Footer (`#contact`)** — Obsidian gallery CTA card, live `Asia/Kolkata` IST clock (`#liveIstClock`), 4-tile quick summary, Gmail/Mailto/Copy delivery modal (`#contactModal`), continuous capabilities marquee ticker, parabolic bouncing `P R O D U C T · O P S .` wordmark, and `api/resume.js` PDF delivery.
+4. **02 · Selected Work (`#work`)** — High-signal `Gallery` & interactive phosphor-hover `Index Ledger` (`CavinKare Territory Scale`, `Bloom BrandSell Launch`, `ERP & Decision Stack`, `Techno-Commercial Operator`) paired with executive split briefs (`#caseModal`) structured around interview conversation hooks (`THE BRIEF`, `STRATEGIC LEVER`, `IN THE INTERVIEW, ASK ME ABOUT →`).
+5. **03 · Core Capabilities & Verified Badges (`#skills`)** — Seven double-framed beveled octagonal skill seals (`.oct-badge`) paired with three numbered capability matrix rows (`.sweep-list`) and one-click certificate ID copy buttons (`LE5RK2AIQXFP6`, `YKV48CR8ISLV3`).
+6. **04 · Contact CTA, Ticker & Kinetic Footer (`#contact`)** — Obsidian gallery CTA card with inline role prompt (`#ctaQuickForm`), live `Asia/Kolkata` IST clock (`#liveIstClock`), Gmail/Mailto/Copy delivery modal (`#contactModal`), continuous capabilities marquee ticker, compact single-row footer bar, parabolic bouncing `P R O D U C T · O P S .` wordmark, and `api/resume.js` PDF delivery.
 
 ## Files
 
