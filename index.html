@@ -221,15 +221,19 @@
         <div class="cutout-stage" id="cutoutStage" role="tabpanel" aria-labelledby="reelTab0">
           <img id="reelPhoto" class="cutout-photo" src="assets/photos/cavinkare.jpg" alt="" aria-hidden="true" decoding="async" />
           <canvas id="reelCanvas" class="cutout-canvas" width="920" height="260" aria-hidden="true"></canvas>
-          <svg class="cutout-svg" viewBox="0 0 920 260" role="img" aria-label="Featured execution cutout letter mask">
+          <svg class="cutout-svg" width="100%" height="100%" role="img" aria-label="Featured execution cutout letter mask">
             <defs>
-              <mask id="reelCutoutMask">
-                <rect width="920" height="260" fill="#FFFFFF" />
-                <text x="460" y="218" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="250" letter-spacing="-0.06em" fill="#000000" id="cutoutMaskText">OPS.</text>
+              <mask id="reelCutoutMask" x="0" y="0" width="100%" height="100%">
+                <rect x="0" y="0" width="100%" height="100%" fill="#FFFFFF" />
+                <svg viewBox="0 0 920 260" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+                  <text x="460" y="218" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="250" letter-spacing="-0.06em" fill="#000000" id="cutoutMaskText">OPS.</text>
+                </svg>
               </mask>
             </defs>
-            <rect width="920" height="260" fill="#0A0A0B" mask="url(#reelCutoutMask)" />
-            <text x="460" y="218" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="250" letter-spacing="-0.06em" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" id="cutoutStrokeText">OPS.</text>
+            <rect x="0" y="0" width="100%" height="100%" fill="#0A0A0B" mask="url(#reelCutoutMask)" />
+            <svg viewBox="0 0 920 260" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+              <text x="460" y="218" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="250" letter-spacing="-0.06em" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" id="cutoutStrokeText">OPS.</text>
+            </svg>
           </svg>
         </div>
 
@@ -812,15 +816,15 @@
             <span class="sweep-idx mono">03</span>
             <strong class="sweep-cat">Data, ERP &amp; AI</strong>
             <div class="sk-pills">
-              <span class="sk-pill">SAP Business One</span>
-              <span class="sk-pill">SQL Queries</span>
-              <span class="sk-pill">Python Pandas (13h 32m)</span>
-              <span class="sk-pill">Excel &amp; Power BI</span>
+              <span class="sk-pill">SAP B1</span>
+              <span class="sk-pill">SQL</span>
+              <span class="sk-pill">Pandas · 13h 32m</span>
+              <span class="sk-pill">Excel · Power BI</span>
               <span class="sk-pill">EY Agentic AI</span>
             </div>
             <div class="sweep-certs">
-              <button class="copy-id-btn mono" type="button" data-copy="LE5RK2AIQXFP6" title="Copy EY Agentic AI Certificate ID">LE5RK2... ❐</button>
-              <button class="copy-id-btn mono" type="button" data-copy="YKV48CR8ISLV3" title="Copy EY AI Spreadsheets Certificate ID">YKV48C... ❐</button>
+              <button class="copy-id-btn mono" type="button" data-copy="LE5RK2AIQXFP6" title="Copy EY Agentic AI Certificate ID">LE5RK2AIQXFP6 ❐</button>
+              <button class="copy-id-btn mono" type="button" data-copy="YKV48CR8ISLV3" title="Copy EY AI Spreadsheets Certificate ID">YKV48CR8ISLV3 ❐</button>
             </div>
           </div>
 

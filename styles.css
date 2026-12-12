@@ -81,7 +81,7 @@ body {
   line-height: 1.55;
   color: var(--ink);
   background: var(--bg);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -900,7 +900,8 @@ section[id] {
 }
 
 .cutout-svg {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
   width: 100%;
   height: 100%;
@@ -918,8 +919,8 @@ section[id] {
 
 @keyframes cutoutPop {
   0% {
-    transform: scale(0.96);
-    opacity: 0.75;
+    transform: scale(0.95);
+    opacity: 0.8;
   }
   100% {
     transform: scale(1);
@@ -927,8 +928,10 @@ section[id] {
   }
 }
 
-.cutout-stage.cutout-word-pop .cutout-svg {
-  animation: cutoutPop 0.3s var(--ease-out);
+.cutout-stage.cutout-word-pop text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cutoutPop 0.28s var(--ease-out);
 }
 
 .reel-band__bottom {
@@ -1890,8 +1893,9 @@ section[id] {
 
 .sweep-certs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
 }
 
 .copy-id-btn {
@@ -2702,6 +2706,8 @@ dialog.modal--sm {
   .sweep-proof,
   .sweep-certs {
     grid-column: 2 / -1;
+    flex-direction: row;
+    align-items: center;
   }
 
   .faq-grid {
@@ -2821,6 +2827,21 @@ dialog.modal--sm {
     width: calc(100% - 28px);
   }
 
+  .hero {
+    padding: 24px 0 38px;
+  }
+
+  .status-tag {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+
+  .hs-viewport {
+    height: 210px;
+  }
+
   .hero__title {
     line-height: 1.09;
   }
@@ -2887,6 +2908,9 @@ dialog.modal--sm {
 @media print {
   .hdr,
   .reel-band,
+  .hero-stage,
+  .sc-bg-photo,
+  .sc-visual::after,
   .mobile-dock,
   .drawer,
   .modal,
@@ -2897,6 +2921,28 @@ dialog.modal--sm {
   .footer-ticker,
   #lab {
     display: none !important;
+  }
+
+  .sc-visual,
+  .sc-win,
+  .sc-win__bar {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #d4d4d8 !important;
+    box-shadow: none !important;
+  }
+
+  .sc-tr {
+    background: #fafafa !important;
+    color: #000000 !important;
+    border-color: #e4e4e7 !important;
+  }
+
+  .sc-code,
+  .sc-tag,
+  .sc-term-foot,
+  .sc-badge-live {
+    color: #18181b !important;
   }
 
   body {

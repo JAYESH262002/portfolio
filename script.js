@@ -1640,11 +1640,11 @@
         const pts = fkChars.map((el) => {
           const r = el.getBoundingClientRect();
           const ch = (el.textContent || '').trim();
-          let yOffset = -10;
+          let yOffset = -Math.max(8, Math.min(11, Math.round(r.height * 0.14)));
           if (ch === '·') {
-            yOffset = Math.round(r.height * 0.30) - 10;
+            yOffset = Math.round(r.height * 0.30) - 8;
           } else if (ch === '.') {
-            yOffset = Math.round(r.height * 0.62) - 10;
+            yOffset = Math.round(r.height * 0.62) - 8;
           }
           return {
             x: Math.round(r.left - hostRect.left + r.width * 0.5 - 7),

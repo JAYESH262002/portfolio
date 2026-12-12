@@ -260,12 +260,17 @@ async function run() {
       };
       poll();
     })`);
-    const reelCheck = await cdp.eval(`(() => ({
-      word: document.getElementById('cutoutMaskText')?.textContent,
-      src: document.getElementById('reelPhoto')?.getAttribute('src'),
-      ok: !!document.getElementById('reelPhoto')?.complete && document.getElementById('reelPhoto')?.naturalWidth >= 2000
-    }))()`);
-    assert(reelCheck.word === 'PM.' && reelCheck.src === 'assets/photos/bloom.jpg' && reelCheck.ok, `Reel ArrowRight/photo failed: ${JSON.stringify(reelCheck)}`);
+    const reelCheck = await cdp.eval(`(() => {
+      const stEl = document.getElementById('cutoutStage');
+      const sv = document.querySelector('#cutoutStage .cutout-svg')?.getBoundingClientRect();
+      return {
+        word: document.getElementById('cutoutMaskText')?.textContent,
+        src: document.getElementById('reelPhoto')?.getAttribute('src'),
+        ok: !!document.getElementById('reelPhoto')?.complete && document.getElementById('reelPhoto')?.naturalWidth >= 2000,
+        fullBleedMask: !!stEl && !!sv && Math.abs(sv.width - stEl.clientWidth) <= 2 && Math.abs(sv.height - stEl.clientHeight) <= 2
+      };
+    })()`);
+    assert(reelCheck.word === 'PM.' && reelCheck.src === 'assets/photos/bloom.jpg' && reelCheck.ok && reelCheck.fullBleedMask, `Reel ArrowRight/photo/mask failed: ${JSON.stringify(reelCheck)}`);
     await cdp.captureScreenshot('v3_desktop_reel.png');
 
     // 3. Work Grid: filtering, 2K bg photos loaded, clicking card, Prev/Next modal, 1280x720 laptop modal scroll
@@ -348,26 +353,34 @@ async function run() {
       slider.dispatchEvent(new Event('input', { bubbles: true }));
       return { beatStatus, canvasBeatStatus, lowCostWidth, tier1Badge };
     })()`);
+    await new Promise((r) => setTimeout(r, 240));
     await cdp.captureScreenshot('v3_desktop_lab_bloom.png');
     await cdp.eval(`(() => {
       document.getElementById('labTab0').click();
       document.querySelector('.lab-beat[data-lab-beat="0"]').click();
     })()`);
-    console.log('Lab check:', labCheck);
+    await new Promise((r) => setTimeout(r, 240));
+    const stickyHdrCheck = await cdp.eval(`(() => {
+      const r = document.getElementById('siteHeader')?.getBoundingClientRect();
+      return { top: r ? Math.round(r.top) : -999, height: r ? Math.round(r.height) : 0, scrolledClass: document.getElementById('siteHeader')?.classList.contains('is-scrolled') };
+    })()`);
+    console.log('Sticky header + Lab check:', stickyHdrCheck, labCheck);
+    assert(stickyHdrCheck.top === 0 && stickyHdrCheck.height === 68 && stickyHdrCheck.scrolledClass, `Sticky header failed when scrolled: ${JSON.stringify(stickyHdrCheck)}`);
     assert(/BEAT 04/.test(labCheck.beatStatus) && /BEAT 02/.test(labCheck.canvasBeatStatus) && labCheck.lowCostWidth === '76%' && /Tier 1/.test(labCheck.tier1Badge), 'Interactive Lab mode check failed');
     await cdp.captureScreenshot('v3_desktop_lab_dispatch.png');
 
-    // 5. Skills (7 octagonal badges + 4 hairline sweep rows + cert copy buttons)
+    // 5. Skills (7 octagonal badges + 4 hairline sweep rows + full cert IDs)
     await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant', block: 'start' })`);
     await new Promise((r) => setTimeout(r, 200));
     const skillsCheck = await cdp.eval(`(() => ({
       octBadges: document.querySelectorAll('.oct-grid .oct-badge').length,
       sweepRows: document.querySelectorAll('.sweep-list .sweep-row').length,
       certButtons: document.querySelectorAll('.sweep-certs .copy-id-btn').length,
+      certsText: Array.from(document.querySelectorAll('.sweep-certs .copy-id-btn')).map(b => b.textContent).join(' '),
       istClockText: document.getElementById('liveIstClock')?.textContent || '',
       hasTicker: !!document.querySelector('.footer-ticker .ticker-track')
     }))()`);
-    assert(skillsCheck.octBadges === 7 && skillsCheck.sweepRows === 4 && skillsCheck.certButtons === 2 && /\d{2}:\d{2}\s+IST/.test(skillsCheck.istClockText) && skillsCheck.hasTicker, `Skills/Ticker/IST check failed: ${JSON.stringify(skillsCheck)}`);
+    assert(skillsCheck.octBadges === 7 && skillsCheck.sweepRows === 4 && skillsCheck.certButtons === 2 && /LE5RK2AIQXFP6/.test(skillsCheck.certsText) && /YKV48CR8ISLV3/.test(skillsCheck.certsText) && /\d{2}:\d{2}\s+IST/.test(skillsCheck.istClockText) && skillsCheck.hasTicker, `Skills/Ticker/IST check failed: ${JSON.stringify(skillsCheck)}`);
     await cdp.captureScreenshot('v3_desktop_skills_light.png');
 
     // 6. Contact & Gmail Delivery Bar
