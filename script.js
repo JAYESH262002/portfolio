@@ -13,6 +13,9 @@
       title: 'CavinKare — Mumbai 6-Beat Territory',
       url: 'CASE 01 // CAVINKARE',
       theme: 'emerald',
+      photo: 'assets/photos/cavinkare.jpg',
+      photoAlt: 'Bandra-Worli Sea Link Mumbai night traffic corridor',
+      photoCredit: 'Photo: Sean Pinto · Wikimedia Commons (CC BY-SA 2.0)',
       metrics: [
         { val: '~300', label: 'Outlets Managed' },
         { val: '~50 / day', label: 'Daily Coverage' },
@@ -44,6 +47,9 @@
       title: 'Bloom — Vision NXT Institutional Lot',
       url: 'CASE 02 // BLOOM BRANDSELL',
       theme: 'sage',
+      photo: 'assets/photos/bloom.jpg',
+      photoAlt: 'Black pocket notebook, fountain pen and workspace desk flatlay',
+      photoCredit: 'Photo: Alejandro Escamilla · Openverse (CC0)',
       metrics: [
         { val: '~₹60,000', label: 'Fulfilled Order Value' },
         { val: '4 Members', label: 'Operations Team' },
@@ -75,6 +81,9 @@
       title: 'Product & Ops Analytics Stack',
       url: 'CASE 03 // SAP · SQL · PANDAS',
       theme: 'steel',
+      photo: 'assets/photos/analytics.jpg',
+      photoAlt: 'Close-up photograph of programming syntax on dark monitor',
+      photoCredit: 'Photo: Martin Vorel · Wikimedia Commons (CC BY-SA 4.0)',
       metrics: [
         { val: 'SAP B1', label: 'Production & Logistics' },
         { val: '13h 32m', label: 'Pandas Mastery Track' },
@@ -106,6 +115,9 @@
       title: 'BTech CSE (\'24) → MBA Operations (\'28)',
       url: 'CASE 04 // LPU TRAJECTORY',
       theme: 'dark',
+      photo: 'assets/photos/lpu.jpg',
+      photoAlt: 'Concrete and glass architecture building at blue hour',
+      photoCredit: 'Photo: Anil Öztas · Wikimedia Commons (CC BY-SA 4.0)',
       metrics: [
         { val: '2024', label: 'BTech CSE · LPU' },
         { val: '2025–26', label: 'CavinKare & Bloom' },
@@ -142,28 +154,32 @@
       counter: '001 / 004',
       caption: 'CAVINKARE · ANDHERI–BANDRA · ~300 OUTLETS',
       accent: '#10b981',
-      mode: 'nodes'
+      mode: 'nodes',
+      photo: 'assets/photos/cavinkare.jpg'
     },
     {
       word: 'PM.',
       counter: '002 / 004',
       caption: 'BLOOM VENTURE · VISION NXT · ~₹60,000 KIT',
       accent: '#ff6b57',
-      mode: 'bars'
+      mode: 'bars',
+      photo: 'assets/photos/bloom.jpg'
     },
     {
       word: 'DATA.',
       counter: '003 / 004',
       caption: 'SAP BUSINESS ONE · SQL · PYTHON PANDAS · EY AI',
       accent: '#60a5fa',
-      mode: 'grid'
+      mode: 'grid',
+      photo: 'assets/photos/analytics.jpg'
     },
     {
       word: 'LPU.',
       counter: '004 / 004',
       caption: 'LOVELY PROFESSIONAL UNIV. · CSE \'24 → MBA OPS \'28',
       accent: '#fbbf24',
-      mode: 'waves'
+      mode: 'waves',
+      photo: 'assets/photos/lpu.jpg'
     }
   ];
 
@@ -461,7 +477,8 @@
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      ctx.fillStyle = '#0c0e14';
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = 'rgba(12, 14, 20, 0.52)';
       ctx.fillRect(0, 0, cw, ch);
 
       ctx.strokeStyle = 'rgba(255,255,255,0.05)';
@@ -586,6 +603,15 @@
     function setMode(nextMode) {
       mode = STAGE_LABELS[nextMode] ? nextMode : 'market';
       if (stageCode) stageCode.textContent = STAGE_LABELS[mode];
+      const stagePhoto = document.getElementById('hsPhoto');
+      const STAGE_PHOTOS = {
+        foundation: 'assets/photos/analytics.jpg',
+        market: 'assets/photos/cavinkare.jpg',
+        ops: 'assets/photos/lpu.jpg'
+      };
+      if (stagePhoto && STAGE_PHOTOS[mode] && stagePhoto.getAttribute('src') !== STAGE_PHOTOS[mode]) {
+        stagePhoto.setAttribute('src', STAGE_PHOTOS[mode]);
+      }
       nodes.forEach((btn) => {
         const on = btn.dataset.hsMode === mode;
         btn.classList.toggle('active', on);
@@ -638,6 +664,7 @@
 
   function initReelBand() {
     const stage = document.getElementById('cutoutStage');
+    const reelPhoto = document.getElementById('reelPhoto');
     const canvas = document.getElementById('reelCanvas');
     const counter = document.getElementById('reelCounter');
     const caption = document.getElementById('reelCaption');
@@ -675,15 +702,19 @@
       const cw = rect.width;
       const ch = rect.height;
 
+      ctx.clearRect(0, 0, cw, ch);
       const grad = ctx.createLinearGradient(0, 0, cw, ch);
-      grad.addColorStop(0, '#111218');
+      grad.addColorStop(0, 'rgba(17, 18, 24, 0.36)');
       grad.addColorStop(0.5, slide.accent);
-      grad.addColorStop(1, '#18181f');
+      grad.addColorStop(1, 'rgba(24, 24, 31, 0.42)');
+      ctx.save();
+      ctx.globalAlpha = 0.46;
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, cw, ch);
+      ctx.restore();
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+      ctx.fillStyle = 'rgba(255,255,255,0.48)';
       ctx.lineWidth = 1.5;
 
       if (slide.mode === 'nodes') {
@@ -742,6 +773,9 @@
       currentIdx = ((idx % SLIDES.length) + SLIDES.length) % SLIDES.length;
       const slide = SLIDES[currentIdx];
 
+      if (reelPhoto && slide.photo && reelPhoto.getAttribute('src') !== slide.photo) {
+        reelPhoto.setAttribute('src', slide.photo);
+      }
       if (counter) counter.textContent = slide.counter;
       if (caption) caption.textContent = slide.caption;
       if (maskText) maskText.textContent = slide.word;
@@ -1123,6 +1157,10 @@
           .map((t) => `<div class="modal-deck__tile"><strong>${t.val}</strong><span>${t.label}</span></div>`)
           .join('');
         caseVisual.innerHTML = `
+          <figure class="modal-photo-frame">
+            <img src="${data.photo}" alt="${data.photoAlt}" loading="eager" decoding="async" />
+            <figcaption class="modal-photo-credit mono">${data.photoCredit}</figcaption>
+          </figure>
           <div class="modal-deck${deckMod}">
             <div class="modal-deck__head">
               <span>${data.deckLabel}</span>

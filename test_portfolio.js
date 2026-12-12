@@ -185,8 +185,11 @@ async function run() {
       const heroStageNodes = document.querySelectorAll('.hero-stage .hs-node').length;
       document.querySelector('.hs-node[data-hs-mode="foundation"]').click();
       const foundationCode = document.getElementById('hsStageCode')?.textContent || '';
+      const foundationPhotoSrc = document.getElementById('hsPhoto')?.getAttribute('src') || '';
       document.querySelector('.hs-node[data-hs-mode="market"]').click();
       const heroCanvasOk = document.getElementById('heroStageCanvas')?.getBoundingClientRect().width > 100;
+      const hsPhotoEl = document.getElementById('hsPhoto');
+      const hsPhotoOk = !!hsPhotoEl && hsPhotoEl.getAttribute('src') === 'assets/photos/cavinkare.jpg' && hsPhotoEl.complete && hsPhotoEl.naturalWidth >= 2000;
       const proofs = Array.from(document.querySelectorAll('.proof-stat'));
       const proofVals = proofs.map(p => p.querySelector('strong')?.textContent.replace(/\\s+/g, ' ').trim());
       const countEl = document.querySelector('.count-up');
@@ -208,7 +211,9 @@ async function run() {
         sections,
         heroStageNodes,
         foundationCode,
+        foundationPhotoSrc,
         heroCanvasOk,
+        hsPhotoOk,
         workWindowsOk: document.querySelectorAll('#workGrid .sc-win').length === 4,
         showcaseCount: document.querySelectorAll('#workGrid .showcase-card').length,
         proofVals,
@@ -225,7 +230,7 @@ async function run() {
     assert(heroCheck.fkChars === 12 && heroCheck.hasFkBall, 'Footer Pixar letters/ball missing');
     assert(heroCheck.navSliderReady, 'Header navSlider not initialized');
     assert(heroCheck.sections.join(',') === 'overview,work,lab,skills,contact', `Sections order wrong: ${heroCheck.sections.join(',')}`);
-    assert(heroCheck.heroStageNodes === 3 && /STAGE 01/.test(heroCheck.foundationCode) && heroCheck.heroCanvasOk, `Hero stage invalid: ${JSON.stringify(heroCheck)}`);
+    assert(heroCheck.heroStageNodes === 3 && /STAGE 01/.test(heroCheck.foundationCode) && heroCheck.foundationPhotoSrc === 'assets/photos/analytics.jpg' && heroCheck.heroCanvasOk && heroCheck.hsPhotoOk, `Hero stage invalid: ${JSON.stringify(heroCheck)}`);
     assert(heroCheck.showcaseCount === 4 && heroCheck.workWindowsOk, 'Showcase work cards or mockup windows missing');
     assert(/~300/.test(heroCheck.proofVals[0]) && /60,000/.test(heroCheck.proofVals[1]), `Proof stats mismatch: ${heroCheck.proofVals}`);
     assert(heroCheck.countFontMatches, 'Count-up fontSize mismatch with parent strong');
@@ -246,13 +251,37 @@ async function run() {
       t0.focus();
       t0.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     })()`);
-    const reelKeySlide = await cdp.eval(`document.getElementById('cutoutMaskText')?.textContent`);
-    assert(reelKeySlide === 'PM.', `Reel ArrowRight failed: expected PM., got ${reelKeySlide}`);
+    await cdp.eval(`new Promise((resolve) => {
+      const deadline = Date.now() + 2500;
+      const poll = () => {
+        const img = document.getElementById('reelPhoto');
+        if ((img && img.complete && img.naturalWidth >= 2000) || Date.now() > deadline) setTimeout(resolve, 60);
+        else setTimeout(poll, 50);
+      };
+      poll();
+    })`);
+    const reelCheck = await cdp.eval(`(() => ({
+      word: document.getElementById('cutoutMaskText')?.textContent,
+      src: document.getElementById('reelPhoto')?.getAttribute('src'),
+      ok: !!document.getElementById('reelPhoto')?.complete && document.getElementById('reelPhoto')?.naturalWidth >= 2000
+    }))()`);
+    assert(reelCheck.word === 'PM.' && reelCheck.src === 'assets/photos/bloom.jpg' && reelCheck.ok, `Reel ArrowRight/photo failed: ${JSON.stringify(reelCheck)}`);
     await cdp.captureScreenshot('v3_desktop_reel.png');
 
-    // 3. Work Grid: filtering, clicking card, Prev/Next modal, 1280x720 laptop modal scroll
+    // 3. Work Grid: filtering, 2K bg photos loaded, clicking card, Prev/Next modal, 1280x720 laptop modal scroll
     await cdp.eval(`document.getElementById('work').scrollIntoView({ behavior: 'instant', block: 'start' })`);
-    await new Promise((r) => setTimeout(r, 200));
+    await cdp.eval(`new Promise((resolve) => {
+      const deadline = Date.now() + 2500;
+      const poll = () => {
+        const imgs = Array.from(document.querySelectorAll('#workGrid .sc-bg-photo'));
+        const ready = imgs.length === 4 && imgs.every(i => i.complete && i.naturalWidth >= 2000);
+        if (ready || Date.now() > deadline) setTimeout(resolve, 150);
+        else setTimeout(poll, 80);
+      };
+      poll();
+    })`);
+    const workPhotosOk = await cdp.eval(`Array.from(document.querySelectorAll('#workGrid .sc-bg-photo')).every(i => i.complete && i.naturalWidth >= 2000)`);
+    assert(workPhotosOk, 'One or more #workGrid 2K photos failed to load');
     await cdp.captureScreenshot('v3_desktop_work_light.png');
 
     const filterRes = await cdp.eval(`(() => {
@@ -272,6 +301,8 @@ async function run() {
       const modal = document.getElementById('caseModal');
       const box = modal.getBoundingClientRect();
       const rail = modal.querySelector('.split-modal__rail');
+      const modalImg = modal.querySelector('.modal-photo-frame img');
+      const modalCredit = modal.querySelector('.modal-photo-credit')?.textContent || '';
       const tradeoff = document.getElementById('caseModalTradeoff')?.textContent || '';
       const beforeTitle = document.getElementById('caseModalTitle')?.textContent;
       document.getElementById('caseNextBtn').click();
@@ -280,13 +311,15 @@ async function run() {
       return {
         open: modal.open === true,
         fitsHeight: box.height <= 720 && rail.scrollHeight >= rail.clientHeight,
+        modalPhotoOk: !!modalImg && modalImg.complete && modalImg.naturalWidth >= 2000,
+        hasCredit: modalCredit.length > 10,
         hasTradeoff: tradeoff.length > 20,
         beforeTitle,
         afterTitle
       };
     })()`);
     console.log('Case Modal (1280x720) check:', modalCheck);
-    assert(modalCheck.open && modalCheck.fitsHeight && modalCheck.hasTradeoff && modalCheck.beforeTitle !== modalCheck.afterTitle, 'Case modal check failed');
+    assert(modalCheck.open && modalCheck.fitsHeight && modalCheck.modalPhotoOk && modalCheck.hasCredit && modalCheck.hasTradeoff && modalCheck.beforeTitle !== modalCheck.afterTitle, 'Case modal check failed');
     await cdp.captureScreenshot('v3_laptop_case_modal.png');
     await cdp.eval(`document.getElementById('caseModalClose').click()`);
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

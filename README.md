@@ -18,4 +18,5 @@ A visual-first, fast-loading portfolio designed for immediate comprehension acro
 - `styles.css` — Light & Obsidian Dark tokens, chamfered octagon badges, mockup showcase windows, responsive breakpoints down to `320px`, reduced-motion, and print styles
 - `script.js` — 60fps parabolic hop physics, live canvas renderers, WAI-ARIA tablists, `<dialog>` modals, clean anchor scrolling, and dynamic resume resolution
 - `api/resume.js` — Serverless endpoint serving `resume/Jayesh_Singh_Resume.pdf` as attachment download or `?inline=1` preview
+- `assets/photos/` — Curated `2560px`-wide non-AI real-world photographs (`cavinkare.jpg`, `bloom.jpg`, `analytics.jpg`, `lpu.jpg`; CC0 / CC BY-SA licensed via Openverse & Wikimedia Commons)
 - `test_portfolio.js` — Automated static CSS/HTML hygiene, WCAG AA contrast, interactive DOM/keyboard, reload-to-top, and `320px–1440px` responsive verification suite
