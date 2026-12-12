@@ -747,143 +747,10 @@
     }
   }
 
-  let drawWorkCanvases = () => {};
-
   function initWorkGrid(openCaseFn) {
     const tablist = document.querySelector('#work .filter-chips[role="tablist"]');
     const tabs = tablist ? Array.from(tablist.querySelectorAll('[role="tab"]')) : [];
     const cards = Array.from(document.querySelectorAll('#workGrid .case-card'));
-    const cavinCanvas = document.getElementById('workCanvasCavin');
-    const dataCanvas = document.getElementById('workCanvasData');
-    let phase = 0;
-    let workVisible = true;
-
-    drawWorkCanvases = () => {
-      if (cavinCanvas) {
-        const ctx = cavinCanvas.getContext('2d');
-        const rect = cavinCanvas.getBoundingClientRect();
-        if (ctx && rect.width && rect.height) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = Math.round(rect.width * dpr);
-          const h = Math.round(rect.height * dpr);
-          if (cavinCanvas.width !== w || cavinCanvas.height !== h) {
-            cavinCanvas.width = w;
-            cavinCanvas.height = h;
-          }
-          const cw = rect.width;
-          const ch = rect.height;
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, cw, ch);
-
-          // Concentric radar rings over dark emerald field
-          const hx = cw * 0.72;
-          const hy = ch * 0.42;
-          for (let r = 28; r <= 120; r += 30) {
-            ctx.beginPath();
-            ctx.arc(hx, hy, r, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(16, 185, 129, 0.2)';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-
-          const beatPts = [
-            { x: cw * 0.46, y: ch * 0.24 },
-            { x: cw * 0.60, y: ch * 0.18 },
-            { x: cw * 0.84, y: ch * 0.26 },
-            { x: cw * 0.88, y: ch * 0.54 },
-            { x: cw * 0.62, y: ch * 0.58 },
-            { x: cw * 0.48, y: ch * 0.48 }
-          ];
-          beatPts.forEach((pt, i) => {
-            ctx.beginPath();
-            ctx.moveTo(hx, hy);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-
-            const t = (phase * 0.5 + i * 0.17) % 1;
-            ctx.beginPath();
-            ctx.arc(hx + (pt.x - hx) * t, hy + (pt.y - hy) * t, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-            ctx.fillStyle = i % 2 === 0 ? '#10b981' : '#ff6b57';
-            ctx.fill();
-          });
-
-          ctx.beginPath();
-          ctx.arc(hx, hy, 7, 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-
-      if (dataCanvas) {
-        const ctx = dataCanvas.getContext('2d');
-        const rect = dataCanvas.getBoundingClientRect();
-        if (ctx && rect.width && rect.height) {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = Math.round(rect.width * dpr);
-          const h = Math.round(rect.height * dpr);
-          if (dataCanvas.width !== w || dataCanvas.height !== h) {
-            dataCanvas.width = w;
-            dataCanvas.height = h;
-          }
-          const cw = rect.width;
-          const ch = rect.height;
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, cw, ch);
-
-          // Live animated telemetry bars + rising spline
-          const cols = 10;
-          const bw = cw / (cols * 1.9);
-          for (let i = 0; i < cols; i++) {
-            const x = cw * 0.08 + i * ((cw * 0.84) / cols);
-            const barH = 26 + Math.abs(Math.sin(phase * 1.4 + i * 0.55)) * (ch * 0.42);
-            ctx.fillStyle = i >= 7 ? 'rgba(255, 107, 87, 0.5)' : 'rgba(96, 165, 250, 0.32)';
-            ctx.fillRect(x, ch * 0.58 - barH, bw, barH);
-          }
-
-          ctx.beginPath();
-          for (let x = cw * 0.08; x <= cw * 0.92; x += 8) {
-            const norm = (x - cw * 0.08) / (cw * 0.84);
-            const y = ch * 0.46 - norm * (ch * 0.25) + Math.sin(norm * 8 + phase * 1.6) * 8;
-            if (x === cw * 0.08) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = '#60a5fa';
-          ctx.lineWidth = 2.4;
-          ctx.stroke();
-          ctx.restore();
-        }
-      }
-    };
-
-    if ('IntersectionObserver' in window && cavinCanvas) {
-      const obs = new IntersectionObserver((entries) => {
-        workVisible = entries.some((e) => e.isIntersecting);
-      }, { threshold: 0.05 });
-      obs.observe(document.getElementById('work') || cavinCanvas);
-    }
-
-    window.addEventListener('resize', drawWorkCanvases);
-    drawWorkCanvases();
-    if (!prefersReduced) {
-      const tickWork = () => {
-        if (workVisible && !document.hidden) {
-          phase += 0.025;
-          drawWorkCanvases();
-        }
-        window.requestAnimationFrame(tickWork);
-      };
-      window.requestAnimationFrame(tickWork);
-    }
 
     function applyFilter(filterKey, activeTab) {
       tabs.forEach((t) => {
@@ -900,7 +767,6 @@
         const domains = (card.dataset.domain || '').split(/\s+/);
         card.hidden = !(filterKey === 'all' || domains.includes(filterKey));
       });
-      window.requestAnimationFrame(drawWorkCanvases);
     }
 
     tabs.forEach((tab) => {
@@ -1413,7 +1279,6 @@
       drawOpsLab();
       drawReelFrame();
       drawHeroStage();
-      drawWorkCanvases();
     }
 
     let savedDark = false;

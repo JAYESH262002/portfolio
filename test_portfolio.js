@@ -209,9 +209,8 @@ async function run() {
         heroStageNodes,
         foundationCode,
         heroCanvasOk,
-        workCanvasesOk: document.getElementById('workCanvasCavin')?.getBoundingClientRect().width > 100 &&
-                        document.getElementById('workCanvasData')?.getBoundingClientRect().width > 100,
-        bentoCount: document.querySelectorAll('#workGrid .case-bento').length,
+        workWindowsOk: document.querySelectorAll('#workGrid .sc-win').length === 4,
+        showcaseCount: document.querySelectorAll('#workGrid .showcase-card').length,
         proofVals,
         countFontMatches: !!countStyle && !!parentStyle && countStyle.fontSize === parentStyle.fontSize,
         tabCount: tabs.length,
@@ -227,7 +226,7 @@ async function run() {
     assert(heroCheck.navSliderReady, 'Header navSlider not initialized');
     assert(heroCheck.sections.join(',') === 'overview,work,lab,skills,contact', `Sections order wrong: ${heroCheck.sections.join(',')}`);
     assert(heroCheck.heroStageNodes === 3 && /STAGE 01/.test(heroCheck.foundationCode) && heroCheck.heroCanvasOk, `Hero stage invalid: ${JSON.stringify(heroCheck)}`);
-    assert(heroCheck.bentoCount === 4 && heroCheck.workCanvasesOk, 'Bento work cards or canvases missing');
+    assert(heroCheck.showcaseCount === 4 && heroCheck.workWindowsOk, 'Showcase work cards or mockup windows missing');
     assert(/~300/.test(heroCheck.proofVals[0]) && /60,000/.test(heroCheck.proofVals[1]), `Proof stats mismatch: ${heroCheck.proofVals}`);
     assert(heroCheck.countFontMatches, 'Count-up fontSize mismatch with parent strong');
     assert(heroCheck.tabCount === 10 && heroCheck.panelCount === 4 && heroCheck.ariaValid, 'ARIA tablist/tabpanel wiring invalid');
@@ -336,6 +335,9 @@ async function run() {
     await cdp.captureScreenshot('v3_desktop_skills_light.png');
 
     // 6. Contact & Gmail Delivery Bar
+    await cdp.eval(`document.getElementById('contact').scrollIntoView({ behavior: 'instant', block: 'start' })`);
+    await new Promise((r) => setTimeout(r, 200));
+    await cdp.captureScreenshot('v3_desktop_contact_cta.png');
     await cdp.eval(`window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })`);
     await new Promise((r) => setTimeout(r, 250));
     await cdp.captureScreenshot('v3_desktop_contact_footer.png');
@@ -392,9 +394,9 @@ async function run() {
         octTop: ratio('.oct-top'),
         octLabel: ratio('.oct-item > span'),
         heroLead: ratio('.hero__lead'),
-        bentoCopyP: ratio('.bento-copy p'),
+        scHook: ratio('.sc-hook'),
         faqP: ratio('.faq-item p'),
-        sweepItems: ratio('.sweep-items'),
+        skPill: ratio('.sk-pill'),
         ctaSub: ratio('.cta-sub'),
         ghostLink: ratio('.pill--ghost-link'),
         proofLabel: ratio('.proof-stat > span')
