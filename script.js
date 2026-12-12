@@ -429,14 +429,14 @@
             x1: cur.x,
             y1: cur.y,
             peak: i === 0 ? 22 : isGap ? 13 : 10,
-            airMs: i === 0 ? 310 : isGap ? 140 : 112,
-            pauseMs: i === 0 ? 40 : 28,
+            airMs: i === 0 ? 420 : isGap ? 195 : 155,
+            pauseMs: i === 0 ? 55 : 42,
             el: cur.el
           });
         }
         const tail = points[points.length - 1];
-        hops.push({ x0: tail.x, y0: tail.y, x1: 0, y1: 0, peak: 11, airMs: 125, pauseMs: 42, el: dot });
-        hops.push({ x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 150, pauseMs: 20 });
+        hops.push({ x0: tail.x, y0: tail.y, x1: 0, y1: 0, peak: 11, airMs: 175, pauseMs: 55, el: dot });
+        hops.push({ x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 200, pauseMs: 30 });
 
         cancelHop = runParabolicHops(
           dot,
@@ -453,8 +453,8 @@
         cancelHop = runParabolicHops(
           dot,
           [
-            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 12, airMs: 420, pauseMs: 70 },
-            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 240, pauseMs: 30 }
+            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 12, airMs: 520, pauseMs: 85 },
+            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 300, pauseMs: 40 }
           ],
           null,
           () => {
@@ -1664,8 +1664,8 @@
             x1: cur.x,
             y1: cur.y,
             peak: i === 0 ? 18 : 28,
-            airMs: i === 0 ? 240 : 185,
-            pauseMs: isLast ? 90 : 34,
+            airMs: i === 0 ? 340 : 260,
+            pauseMs: isLast ? 115 : 52,
             el: cur.el
           });
         }
@@ -1677,7 +1677,7 @@
           x1: lastPt.x + 22,
           y1: lastPt.y - 12,
           peak: 16,
-          airMs: 280,
+          airMs: 380,
           pauseMs: 0,
           fadeOut: true
         });
