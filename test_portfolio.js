@@ -313,9 +313,12 @@ async function run() {
       const tier1Badge = document.getElementById('bloomLeverBadge')?.textContent;
       slider.value = '3';
       slider.dispatchEvent(new Event('input', { bubbles: true }));
+      return { beatStatus, canvasBeatStatus, lowCostWidth, tier1Badge };
+    })()`);
+    await cdp.captureScreenshot('v3_desktop_lab_bloom.png');
+    await cdp.eval(`(() => {
       document.getElementById('labTab0').click();
       document.querySelector('.lab-beat[data-lab-beat="0"]').click();
-      return { beatStatus, canvasBeatStatus, lowCostWidth, tier1Badge };
     })()`);
     console.log('Lab check:', labCheck);
     assert(/BEAT 04/.test(labCheck.beatStatus) && /BEAT 02/.test(labCheck.canvasBeatStatus) && labCheck.lowCostWidth === '76%' && /Tier 1/.test(labCheck.tier1Badge), 'Interactive Lab mode check failed');
@@ -452,6 +455,9 @@ async function run() {
         await cdp.eval(`window.scrollTo(0, 0)`);
         await new Promise((r) => setTimeout(r, 120));
         await cdp.captureScreenshot('v3_mobile_390.png');
+        await cdp.eval(`document.getElementById('work').scrollIntoView({ behavior: 'instant', block: 'start' })`);
+        await new Promise((r) => setTimeout(r, 120));
+        await cdp.captureScreenshot('v3_mobile_work_390.png');
       }
     }
 

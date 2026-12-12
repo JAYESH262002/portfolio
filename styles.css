@@ -1114,9 +1114,10 @@ section[id] {
 
 .sc-ui-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
 }
 
 .sc-ui-head strong {
@@ -1131,6 +1132,8 @@ section[id] {
   color: #6ee7b7;
   font-size: 0.64rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sc-visual--sage .sc-badge-live {
@@ -1158,11 +1161,22 @@ section[id] {
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.03);
   font-size: 0.78rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sc-tr:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .sc-visual--sage .sc-tr {
   border-color: var(--border);
   background: var(--bg-subtle);
+}
+
+.sc-visual--sage .sc-tr:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
 }
 
 .sc-tr.is-active-row {
@@ -2682,6 +2696,10 @@ dialog.modal--sm {
     width: calc(100% - 28px);
   }
 
+  .hero__title {
+    line-height: 1.09;
+  }
+
   .hero__proofs,
   .modal__metrics,
   .modal-deck__grid,
@@ -2690,6 +2708,23 @@ dialog.modal--sm {
   .hs-timeline,
   .sc-metrics {
     grid-template-columns: 1fr;
+  }
+
+  .sc-tr {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 8px;
+  }
+
+  .sc-tag {
+    grid-column: 1 / -1;
+  }
+
+  .oct-strip {
+    padding: 18px 14px;
+  }
+
+  .footer-kinetic {
+    font-size: clamp(1.5rem, 8vw, 2.2rem);
   }
 
   .sc-foot {
