@@ -2084,10 +2084,10 @@ section[id] {
 
 .fk-ball {
   position: absolute;
-  top: -12px;
+  top: 0;
   left: 0;
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: var(--accent-bright);
   box-shadow: 0 4px 16px rgba(255, 107, 87, 0.55);

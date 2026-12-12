@@ -258,16 +258,14 @@
     });
   }
 
-  function pixarSquash(el, peakPx = 15, delay = 0, duration = 960) {
+  function springCushion(el, dipPx = 5, delay = 0, duration = 640) {
     if (prefersReduced || !el || typeof el.animate !== 'function') return;
     el.animate(
       [
         { transform: 'translateY(0) scaleX(1) scaleY(1)' },
-        { offset: 0.16, transform: 'translateY(2px) scaleX(1.24) scaleY(0.68)' },
-        { offset: 0.40, transform: `translateY(${-peakPx}px) scaleX(0.88) scaleY(1.18)` },
-        { offset: 0.64, transform: 'translateY(2px) scaleX(1.18) scaleY(0.76)' },
-        { offset: 0.80, transform: `translateY(${-Math.round(peakPx * 0.34)}px) scaleX(0.96) scaleY(1.07)` },
-        { offset: 0.92, transform: 'translateY(1px) scaleX(1.04) scaleY(0.96)' },
+        { offset: 0.22, transform: `translateY(${dipPx}px) scaleX(1.07) scaleY(0.90)` },
+        { offset: 0.56, transform: `translateY(${Math.round(-dipPx * 0.35)}px) scaleX(0.98) scaleY(1.03)` },
+        { offset: 0.80, transform: 'translateY(1px) scaleX(1.01) scaleY(0.99)' },
         { offset: 1, transform: 'translateY(0) scaleX(1) scaleY(1)' }
       ],
       {
@@ -278,6 +276,80 @@
     );
   }
 
+  function runParabolicHops(orbEl, hops, onLand, onDone) {
+    if (prefersReduced || !orbEl || !hops.length) {
+      if (onDone) onDone();
+      return () => {};
+    }
+    let rafId = 0;
+    let cancelled = false;
+    const firedLandings = new Set();
+    const totalMs = hops.reduce((acc, h) => acc + h.airMs + (h.pauseMs || 0), 0);
+    const startTime = performance.now();
+
+    const step = (now) => {
+      if (cancelled) return;
+      const elapsed = now - startTime;
+      if (elapsed >= totalMs) {
+        orbEl.style.opacity = '';
+        orbEl.style.transform = '';
+        if (onDone) onDone();
+        return;
+      }
+
+      let cursor = elapsed;
+      let hopIdx = 0;
+      while (hopIdx < hops.length - 1 && cursor > hops[hopIdx].airMs + (hops[hopIdx].pauseMs || 0)) {
+        cursor -= hops[hopIdx].airMs + (hops[hopIdx].pauseMs || 0);
+        hopIdx++;
+      }
+
+      const h = hops[hopIdx];
+      let x = h.x1;
+      let y = h.y1;
+      let sx = 1;
+      let sy = 1;
+      let opacity = 1;
+
+      if (cursor <= h.airMs) {
+        const u = Math.max(0, Math.min(1, cursor / h.airMs));
+        x = h.x0 + (h.x1 - h.x0) * u;
+        y = h.y0 + (h.y1 - h.y0) * u - 4 * h.peak * u * (1 - u);
+        // Gentle vertical velocity stretch, subtle soft cushion near bottom
+        const vel = Math.abs(1 - 2 * u);
+        sy = 0.94 + vel * 0.16;
+        sx = 1 / Math.sqrt(sy);
+        if (h.fadeOut && u > 0.72) {
+          opacity = Math.max(0, 1 - (u - 0.72) / 0.28);
+        }
+      } else {
+        // Brief cushioned pause on impact
+        if (!firedLandings.has(hopIdx)) {
+          firedLandings.add(hopIdx);
+          if (onLand) onLand(hopIdx, h);
+        }
+        const p = Math.min(1, (cursor - h.airMs) / (h.pauseMs || 1));
+        const squash = Math.sin(p * Math.PI);
+        x = h.x1;
+        y = h.y1 + squash * 2.5;
+        sy = 1 - squash * 0.16;
+        sx = 1 + squash * 0.14;
+      }
+
+      orbEl.style.opacity = String(opacity);
+      orbEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      orbEl.style.opacity = '';
+      orbEl.style.transform = '';
+    };
+  }
+
   function initWordmarkBounce() {
     const wm = document.getElementById('wordmarkAnim');
     if (!wm) return;
@@ -286,61 +358,66 @@
     if (!dot || !chars.length) return;
 
     let playing = false;
+    let cancelHop = null;
 
-    const triggerPixarNameBounce = () => {
-      if (prefersReduced || playing || typeof dot.animate !== 'function') return;
+    window.addEventListener('resize', () => {
+      if (cancelHop) {
+        cancelHop();
+        cancelHop = null;
+        playing = false;
+      }
+    });
+
+    const triggerWordmarkHop = () => {
+      if (prefersReduced || playing) return;
       playing = true;
 
-      // Gentle unhurried squash-and-bounce wave across Jayesh Singh
-      chars.forEach((ch, idx) => {
-        pixarSquash(ch, idx === 6 || idx === chars.length - 1 ? 11 : 8, idx * 72, 920);
-      });
-
-      // Weighty Pixar-style Luxo red dot: slow high arcs onto 'h' & 'S', then settles home
       const dotRect = dot.getBoundingClientRect();
-      const sChar = chars[6]; // 'S' in Singh
-      const lastChar = chars[chars.length - 1]; // 'h' in Singh
-      const dxH = lastChar ? Math.round(lastChar.getBoundingClientRect().left + lastChar.offsetWidth * 0.5 - dotRect.left) : -14;
-      const dxS = sChar ? Math.round(sChar.getBoundingClientRect().left + sChar.offsetWidth * 0.4 - dotRect.left) : -46;
+      const sChar = chars[6];
+      const lastChar = chars[chars.length - 1];
+      const dxH = lastChar ? Math.round(lastChar.getBoundingClientRect().left + lastChar.offsetWidth * 0.45 - dotRect.left) : -14;
+      const dxS = sChar ? Math.round(sChar.getBoundingClientRect().left + sChar.offsetWidth * 0.42 - dotRect.left) : -44;
 
       if (Math.abs(dxS) > 10 && Math.abs(dxS) < 180) {
-        const totalDur = 2100;
-        const anim = dot.animate(
-          [
-            { transform: 'translate(0, 0) scale(1, 1)' },
-            { offset: 0.10, transform: 'translate(0, 2px) scale(1.30, 0.66)' },
-            { offset: 0.22, transform: `translate(${Math.round(dxH * 0.5)}px, -21px) scale(0.89, 1.18)` },
-            { offset: 0.33, transform: `translate(${dxH}px, -11px) scale(1.24, 0.70)` },
-            { offset: 0.39, transform: `translate(${dxH}px, -11px) scale(1.16, 0.78)` },
-            { offset: 0.52, transform: `translate(${Math.round((dxH + dxS) * 0.5)}px, -25px) scale(0.88, 1.20)` },
-            { offset: 0.64, transform: `translate(${dxS}px, -11px) scale(1.26, 0.68)` },
-            { offset: 0.70, transform: `translate(${dxS}px, -11px) scale(1.16, 0.78)` },
-            { offset: 0.83, transform: `translate(${Math.round(dxS * 0.45)}px, -20px) scale(0.92, 1.14)` },
-            { offset: 0.93, transform: 'translate(0, 2px) scale(1.18, 0.78)' },
-            { offset: 1, transform: 'translate(0, 0) scale(1, 1)' }
-          ],
-          { duration: totalDur, easing: 'ease-in-out' }
+        const hops = [
+          { x0: 0, y0: 0, x1: dxH, y1: -10, peak: 14, airMs: 420, pauseMs: 80, el: lastChar },
+          { x0: dxH, y0: -10, x1: dxS, y1: -10, peak: 16, airMs: 460, pauseMs: 85, el: sChar },
+          { x0: dxS, y0: -10, x1: 0, y1: 0, peak: 18, airMs: 520, pauseMs: 90, el: dot },
+          { x0: 0, y0: 0, x1: 0, y1: 0, peak: 6, airMs: 260, pauseMs: 40 }
+        ];
+        cancelHop = runParabolicHops(
+          dot,
+          hops,
+          (idx, hop) => {
+            if (idx < 2 && hop.el) springCushion(hop.el, 3, 0, 520);
+          },
+          () => {
+            cancelHop = null;
+            playing = false;
+          }
         );
-        if (lastChar) pixarSquash(lastChar, 10, Math.round(totalDur * 0.32), 860);
-        if (sChar) pixarSquash(sChar, 11, Math.round(totalDur * 0.63), 860);
-        anim.onfinish = () => { playing = false; };
       } else {
-        pixarSquash(dot, 13, 120, 1050);
-        window.setTimeout(() => { playing = false; }, 1200);
+        cancelHop = runParabolicHops(
+          dot,
+          [
+            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 12, airMs: 420, pauseMs: 70 },
+            { x0: 0, y0: 0, x1: 0, y1: 0, peak: 5, airMs: 240, pauseMs: 30 }
+          ],
+          null,
+          () => {
+            cancelHop = null;
+            playing = false;
+          }
+        );
       }
     };
 
     const link = wm.closest('.wordmark') || wm;
-    link.addEventListener('mouseenter', triggerPixarNameBounce);
-    link.addEventListener('click', triggerPixarNameBounce);
+    link.addEventListener('mouseenter', triggerWordmarkHop);
+    link.addEventListener('click', triggerWordmarkHop);
 
     if (!prefersReduced) {
-      window.setTimeout(triggerPixarNameBounce, 550);
-      window.setInterval(() => {
-        if (!document.hidden && window.scrollY < 160) {
-          triggerPixarNameBounce();
-        }
-      }, 7600);
+      window.setTimeout(triggerWordmarkHop, 550);
     }
   }
 
@@ -1465,99 +1542,88 @@
       const fkChars = Array.from(footerKinetic.querySelectorAll('.fk-ch'));
       const fkBall = footerKinetic.querySelector('.fk-ball');
       let fkBusy = false;
-      let fkInView = false;
-      let fkBallAnim = null;
+      let cancelFooterHop = null;
 
       window.addEventListener('resize', () => {
-        if (fkBallAnim) {
-          fkBallAnim.cancel();
-          fkBallAnim = null;
+        if (cancelFooterHop) {
+          cancelFooterHop();
+          cancelFooterHop = null;
           fkBusy = false;
         }
       });
 
-      // Individual letter hover squash-bounce (Pixar style under pointer)
+      // Gentle key-cushion response on hover
       fkChars.forEach((ch) => {
-        ch.addEventListener('mouseenter', () => pixarSquash(ch, 24, 0, 960));
+        ch.addEventListener('mouseenter', () => springCushion(ch, 6, 0, 560));
       });
 
-      const playFooterPixarWave = () => {
-        if (prefersReduced || fkBusy || !fkChars.length) return;
+      const playFooterWave = () => {
+        if (prefersReduced || fkBusy || !fkChars.length || !fkBall) return;
         fkBusy = true;
 
-        const totalBallDur = 2600;
-        const hopIndices = [0, 3, 6, 8, 11]; // P -> D -> T -> O -> . (weighty unhurried arcs)
-
-        if (fkBall && typeof fkBall.animate === 'function') {
-          const hostRect = footerKinetic.getBoundingClientRect();
-          const targets = hopIndices.map((idx) => {
-            const el = fkChars[idx];
-            if (!el) return { x: 0, el };
-            const r = el.getBoundingClientRect();
-            return { x: Math.round(r.left - hostRect.left + r.width * 0.35), el };
-          });
-
-          const frames = [];
-          targets.forEach((item, idx) => {
-            const stepFrac = (idx / (targets.length - 1 || 1)) * 0.92;
-            if (idx > 0) {
-              const prevX = targets[idx - 1].x;
-              const prevFrac = ((idx - 1) / (targets.length - 1 || 1)) * 0.92;
-              frames.push({
-                offset: prevFrac + (stepFrac - prevFrac) * 0.48,
-                opacity: 1,
-                transform: `translate(${Math.round((prevX + item.x) * 0.5)}px, -44px) scale(0.86, 1.22)`
-              });
-            }
-            frames.push({
-              offset: stepFrac,
-              opacity: 1,
-              transform: `translate(${item.x}px, 10px) scale(1.30, 0.64)`
-            });
-            // Brief weighty squash hold before launching next arc
-            if (idx < targets.length - 1) {
-              frames.push({
-                offset: Math.min(0.95, stepFrac + 0.04),
-                opacity: 1,
-                transform: `translate(${item.x}px, 10px) scale(1.18, 0.76)`
-              });
-            }
-            pixarSquash(item.el, item.el.classList.contains('fk-dot') ? 28 : 22, Math.round(stepFrac * totalBallDur), 980);
-          });
-          const endX = targets[targets.length - 1].x;
-          frames.push({ offset: 1, opacity: 0, transform: `translate(${endX}px, -28px) scale(1, 1)` });
-
-          fkBallAnim = fkBall.animate(frames, { duration: totalBallDur, easing: 'ease-in-out' });
-          fkBallAnim.onfinish = () => {
-            fkBallAnim = null;
-            fkBusy = false;
+        const hostRect = footerKinetic.getBoundingClientRect();
+        const hopIndices = [0, 3, 6, 8, 11];
+        const pts = hopIndices.map((idx) => {
+          const el = fkChars[idx];
+          const r = el.getBoundingClientRect();
+          return {
+            x: Math.round(r.left - hostRect.left + r.width * 0.5 - 7),
+            y: Math.round(r.top - hostRect.top - (el.classList.contains('fk-dot') ? 4 : 11)),
+            el
           };
-        } else {
-          fkChars.forEach((ch, idx) => {
-            pixarSquash(ch, ch.classList.contains('fk-dot') ? 26 : 18, idx * 110, 960);
+        });
+
+        const hops = [];
+        for (let i = 0; i < pts.length; i++) {
+          const prev = i === 0 ? { x: pts[0].x - 36, y: -24 } : pts[i - 1];
+          const cur = pts[i];
+          const isLast = i === pts.length - 1;
+          hops.push({
+            x0: prev.x,
+            y0: prev.y,
+            x1: cur.x,
+            y1: cur.y,
+            peak: i === 0 ? 18 : 34,
+            airMs: i === 0 ? 360 : 520,
+            pauseMs: isLast ? 110 : 75,
+            el: cur.el
           });
-          window.setTimeout(() => { fkBusy = false; }, 2200);
         }
+        // Final graceful vanish arc off the trailing dot
+        const lastPt = pts[pts.length - 1];
+        hops.push({
+          x0: lastPt.x,
+          y0: lastPt.y,
+          x1: lastPt.x + 20,
+          y1: lastPt.y - 12,
+          peak: 18,
+          airMs: 360,
+          pauseMs: 0,
+          fadeOut: true
+        });
+
+        cancelFooterHop = runParabolicHops(
+          fkBall,
+          hops,
+          (idx, hop) => {
+            if (hop.el) springCushion(hop.el, 7, 0, 620);
+          },
+          () => {
+            cancelFooterHop = null;
+            fkBusy = false;
+          }
+        );
       };
 
-      footerKinetic.addEventListener('click', playFooterPixarWave);
+      footerKinetic.addEventListener('click', playFooterWave);
 
       if ('IntersectionObserver' in window) {
         const fkObs = new IntersectionObserver((entries) => {
           const hit = Boolean(entries[0]?.isIntersecting);
-          fkInView = hit;
           footerKinetic.classList.toggle('is-lit', hit);
-          if (hit) playFooterPixarWave();
+          if (hit) playFooterWave();
         }, { threshold: 0.35 });
         fkObs.observe(footerKinetic);
-      }
-
-      if (!prefersReduced) {
-        window.setInterval(() => {
-          if (fkInView && !document.hidden) {
-            playFooterPixarWave();
-          }
-        }, 7200);
       }
     }
   }
