@@ -1809,18 +1809,17 @@
         fkBusy = true;
 
         const hostRect = footerKinetic.getBoundingClientRect();
-        const ballHalf = (fkBall.offsetWidth || 11) * 0.5;
         const pts = fkChars.map((el) => {
           const r = el.getBoundingClientRect();
           const ch = (el.textContent || '').trim();
-          let yOffset = -Math.max(7, Math.min(10, Math.round(r.height * 0.16)));
+          let yOffset = -Math.max(8, Math.min(11, Math.round(r.height * 0.14)));
           if (ch === '·') {
-            yOffset = Math.round(r.height * 0.30) - 6;
+            yOffset = Math.round(r.height * 0.30) - 8;
           } else if (ch === '.') {
-            yOffset = Math.round(r.height * 0.62) - 6;
+            yOffset = Math.round(r.height * 0.62) - 8;
           }
           return {
-            x: Math.round(r.left - hostRect.left + r.width * 0.5 - ballHalf),
+            x: Math.round(r.left - hostRect.left + r.width * 0.5 - 7),
             y: Math.round(r.top - hostRect.top + yOffset),
             el
           };

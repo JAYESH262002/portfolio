@@ -592,7 +592,6 @@ async function run() {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await cdp.send('Page.reload', { ignoreCache: true });
-    await new Promise((r) => setTimeout(r, 450));
     await cdp.eval(`(async () => {
       const deadline = Date.now() + 5000;
       while (!document.body?.classList?.contains('is-loaded') && Date.now() < deadline) {
