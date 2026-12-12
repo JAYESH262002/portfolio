@@ -322,14 +322,17 @@ async function run() {
     assert(/BEAT 04/.test(labCheck.beatStatus) && /BEAT 02/.test(labCheck.canvasBeatStatus) && labCheck.lowCostWidth === '76%' && /Tier 1/.test(labCheck.tier1Badge), 'Interactive Lab mode check failed');
     await cdp.captureScreenshot('v3_desktop_lab_dispatch.png');
 
-    // 5. Skills (3 open pillars + 7 shields)
+    // 5. Skills (7 octagonal badges + 4 hairline sweep rows + cert copy buttons)
     await cdp.eval(`document.getElementById('skills').scrollIntoView({ behavior: 'instant', block: 'start' })`);
     await new Promise((r) => setTimeout(r, 200));
     const skillsCheck = await cdp.eval(`(() => ({
-      pillars: document.querySelectorAll('.pillars-grid .pillar-card').length,
-      shields: document.querySelectorAll('.shields-row .shield-badge').length
+      octBadges: document.querySelectorAll('.oct-grid .oct-badge').length,
+      sweepRows: document.querySelectorAll('.sweep-list .sweep-row').length,
+      certButtons: document.querySelectorAll('.sweep-certs .copy-id-btn').length,
+      istClockText: document.getElementById('liveIstClock')?.textContent || '',
+      hasTicker: !!document.querySelector('.footer-ticker .ticker-track')
     }))()`);
-    assert(skillsCheck.pillars === 3 && skillsCheck.shields === 7, `Skills check failed: ${JSON.stringify(skillsCheck)}`);
+    assert(skillsCheck.octBadges === 7 && skillsCheck.sweepRows === 4 && skillsCheck.certButtons === 2 && /\d{2}:\d{2}\s+IST/.test(skillsCheck.istClockText) && skillsCheck.hasTicker, `Skills/Ticker/IST check failed: ${JSON.stringify(skillsCheck)}`);
     await cdp.captureScreenshot('v3_desktop_skills_light.png');
 
     // 6. Contact & Gmail Delivery Bar
@@ -386,11 +389,13 @@ async function run() {
       return {
         theme: document.documentElement.getAttribute('data-theme') || 'light',
         reelBg: getComputedStyle(document.querySelector('.reel-band')).backgroundColor,
-        sbTop: ratio('.sb-top'),
+        octTop: ratio('.oct-top'),
+        octLabel: ratio('.oct-item > span'),
         heroLead: ratio('.hero__lead'),
         bentoCopyP: ratio('.bento-copy p'),
         faqP: ratio('.faq-item p'),
-        pillarP: ratio('.pillar-card p'),
+        sweepItems: ratio('.sweep-items'),
+        ctaSub: ratio('.cta-sub'),
         ghostLink: ratio('.pill--ghost-link'),
         proofLabel: ratio('.proof-stat > span')
       };

@@ -1525,9 +1525,28 @@
     const countEls = Array.from(document.querySelectorAll('.count-up'));
     const footerKinetic = document.getElementById('footerKinetic');
     const footerYear = document.getElementById('footerYear');
+    const istClock = document.getElementById('liveIstClock');
 
     if (footerYear) {
       footerYear.textContent = String(Math.max(2026, new Date().getFullYear()));
+    }
+
+    if (istClock) {
+      const updateClock = () => {
+        try {
+          const fmt = new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          });
+          istClock.textContent = `${fmt.format(new Date())} IST`;
+        } catch (_) {
+          istClock.textContent = 'IST';
+        }
+      };
+      updateClock();
+      window.setInterval(updateClock, 30000);
     }
 
     function animateCount(el) {
