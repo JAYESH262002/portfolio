@@ -523,7 +523,9 @@ async function run() {
         skPill: ratio('.sk-pill'),
         ctaSub: ratio('.cta-sub'),
         ghostLink: ratio('.pill--ghost-link'),
-        proofLabel: ratio('.proof-stat > span')
+        proofLabel: ratio('.proof-stat > span'),
+        hsLive: ratio('.hs-live'),
+        eyebrow: ratio('.hero__eyebrow')
       };
     })()`;
 
@@ -576,6 +578,10 @@ async function run() {
         await cdp.eval(`window.scrollTo(0, 0)`);
         await new Promise((r) => setTimeout(r, 120));
         await cdp.captureScreenshot('v3_mobile_390.png');
+        await cdp.eval(`document.getElementById('menuBtn').click(); document.querySelector('#mobileNav [data-open-contact]').click();`);
+        const mobDrawerAutoClosed = await cdp.eval(`document.getElementById('mobileNav').hidden === true && document.getElementById('contactModal').open === true`);
+        assert(mobDrawerAutoClosed, 'Mobile drawer stayed open behind Contact modal');
+        await cdp.eval(`document.getElementById('contactModalClose').click()`);
         await cdp.eval(`document.getElementById('work').scrollIntoView({ behavior: 'instant', block: 'start' })`);
         await new Promise((r) => setTimeout(r, 120));
         await cdp.captureScreenshot('v3_mobile_work_390.png');
@@ -586,6 +592,7 @@ async function run() {
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     await cdp.send('Page.reload', { ignoreCache: true });
+    await new Promise((r) => setTimeout(r, 450));
     await cdp.eval(`(async () => {
       const deadline = Date.now() + 5000;
       while (!document.body?.classList?.contains('is-loaded') && Date.now() < deadline) {

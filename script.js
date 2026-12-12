@@ -1690,15 +1690,25 @@
         drawerClose?.focus();
       });
 
-      const closeDrawer = () => {
+      const closeDrawer = (restoreFocus = true) => {
+        if (drawer.hidden) return;
         drawer.hidden = true;
         menuBtn.setAttribute('aria-expanded', 'false');
-        menuBtn.focus();
+        if (restoreFocus) menuBtn.focus();
       };
 
-      drawerClose?.addEventListener('click', closeDrawer);
+      drawerClose?.addEventListener('click', () => closeDrawer(true));
+      drawer.addEventListener('click', (e) => {
+        if (e.target === drawer) closeDrawer(true);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !drawer.hidden) closeDrawer(true);
+      });
       drawer.querySelectorAll('a').forEach((a) => {
-        a.addEventListener('click', closeDrawer);
+        a.addEventListener('click', () => closeDrawer(false));
+      });
+      drawer.querySelectorAll('[data-open-contact], [data-download-resume]').forEach((btn) => {
+        btn.addEventListener('click', () => closeDrawer(false));
       });
     }
   }
@@ -1799,17 +1809,18 @@
         fkBusy = true;
 
         const hostRect = footerKinetic.getBoundingClientRect();
+        const ballHalf = (fkBall.offsetWidth || 11) * 0.5;
         const pts = fkChars.map((el) => {
           const r = el.getBoundingClientRect();
           const ch = (el.textContent || '').trim();
-          let yOffset = -Math.max(8, Math.min(11, Math.round(r.height * 0.14)));
+          let yOffset = -Math.max(7, Math.min(10, Math.round(r.height * 0.16)));
           if (ch === '·') {
-            yOffset = Math.round(r.height * 0.30) - 8;
+            yOffset = Math.round(r.height * 0.30) - 6;
           } else if (ch === '.') {
-            yOffset = Math.round(r.height * 0.62) - 8;
+            yOffset = Math.round(r.height * 0.62) - 6;
           }
           return {
-            x: Math.round(r.left - hostRect.left + r.width * 0.5 - 7),
+            x: Math.round(r.left - hostRect.left + r.width * 0.5 - ballHalf),
             y: Math.round(r.top - hostRect.top + yOffset),
             el
           };
